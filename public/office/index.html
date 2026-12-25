@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bộ Office Cá Nhân</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-area">
+        <div class="brand-logo" id="brandLogo">O</div>
+        <span class="brand-title" id="brandTitle">Office Cá Nhân</span>
+        <button class="author-pill" id="authorBtn" title="Bấm để đổi tên tác giả">
+          Tác giả: <strong id="authorDisplay">Tôi</strong> ✎
+        </button>
+        <input class="doc-title-input" id="docTitleInput" type="text" placeholder="Tên tài liệu..." />
+      </div>
+
+      <div class="topbar-actions">
+        <span class="save-badge" id="saveBadge">✓ Đã tự động lưu</span>
+        <input type="file" id="fileImportInput" accept=".docx,.xlsx,.pptx" hidden />
+        <button class="btn" id="importBtn">📂 Mở file</button>
+        <button class="btn btn-primary" id="exportBtn">⬇ Xuất file</button>
+        <button class="btn" id="printBtn" title="In hoặc lưu PDF">🖨 In / PDF</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="new-doc-bar">
+          <button class="new-btn word" id="newWordBtn">+ Word</button>
+          <button class="new-btn excel" id="newExcelBtn">+ Excel</button>
+          <button class="new-btn pptx" id="newPptxBtn">+ PPTX</button>
+        </div>
+        <div class="sidebar-search">
+          <input type="text" id="searchInput" placeholder="Tìm tài liệu đã lưu..." />
+        </div>
+        <div class="doc-list" id="docList"></div>
+        <div class="sidebar-footer">
+          <span id="footerAuthor">Bản quyền cá nhân</span>
+          <span id="docCount">0 tệp</span>
+        </div>
+      </aside>
+
+      <main class="editor-pane" id="editorPane"></main>
+    </div>
+  </div>
+
+  <!-- Presentation Fullscreen -->
+  <div class="present-overlay" id="presentOverlay">
+    <div class="present-stage" id="presentStage"></div>
+    <div class="present-controls">
+      <button class="btn btn-sm" id="prevSlideBtn">◀ Trước</button>
+      <span id="presentCounter">1 / 1</span>
+      <button class="btn btn-sm" id="nextSlideBtn">Sau ▶</button>
+      <button class="btn btn-sm" id="exitPresentBtn">✕ Thoát (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Author Modal -->
+  <div class="modal-backdrop" id="authorModal">
+    <div class="modal">
+      <h3>Thiết lập Tên Tác Giả</h3>
+      <p>Tên của bạn sẽ hiển thị trên thanh tiêu đề ứng dụng và được ghi trực tiếp vào thuộc tính tác giả (Author/Creator) của mọi file .docx, .xlsx, .pptx bạn xuất ra.</p>
+      <input type="text" id="authorInput" placeholder="Nhập tên của bạn (VD: Nguyễn Văn A)" />
+      <div class="modal-actions">
+        <button class="btn" id="cancelAuthorBtn">Hủy</button>
+        <button class="btn btn-primary" id="saveAuthorBtn">Lưu tên tác giả</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ooxml.js"></script>
+  <script src="word.js"></script>
+  <script src="excel.js"></script>
+  <script src="pptx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
