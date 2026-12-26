@@ -202,8 +202,10 @@ export async function getStoreData(): Promise<StoreData> {
       item.fileSize = def.fileSize;
       if (item.slug === "boctham" && item.version === "1.2.0") {
         item.version = def.version;
-        item.sha256 = item.sha256 || def.sha256;
       }
+    }
+    if (!item.sha256 && def?.sha256) {
+      item.sha256 = def.sha256;
     }
     return item;
   });

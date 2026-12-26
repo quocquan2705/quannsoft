@@ -33,7 +33,8 @@ export const DEFAULT_APPS: AppItem[] = [
       "https://github.com/quocquan2705/quannsoft/releases/download/v1.0.0/ClassT_Setup.exe",
     liveUrl: "",
     githubRepo: "",
-    sha256: "",
+    sha256:
+      "818C82ABFC63E243832ACF201CED72BCFEC6DADEB2ACBCE4F7B54EE9372D9835",
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), kết nối cùng mạng LAN",
     features: [
@@ -110,7 +111,8 @@ export const DEFAULT_APPS: AppItem[] = [
       "https://github.com/quocquan2705/quannsoft/releases/download/v1.0.0/Converter_Studio_Pro_Setup.exe",
     liveUrl: "",
     githubRepo: "",
-    sha256: "",
+    sha256:
+      "D05BEA1CC6BC8A24D35FD3D77F659FBD91E4C64C995B95C3A519BB0E3419900C",
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), .NET Framework 4.8+",
     features: [
