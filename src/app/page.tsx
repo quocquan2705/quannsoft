@@ -1,3 +1,4 @@
+import { SITE } from "@/config/site";
 import { getPublishedApps, getStoreData } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { AppShowcase } from "@/components/AppShowcase";
@@ -8,9 +9,27 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const [apps, store] = await Promise.all([getPublishedApps(), getStoreData()]);
+  const baseUrl = SITE.url.replace(/\/+$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    description: SITE.description,
+    url: baseUrl,
+    inLanguage: "vi",
+    publisher: {
+      "@type": "Organization",
+      name: SITE.name,
+      url: baseUrl,
+    },
+  };
 
   return (
     <div className="studio-backdrop flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {store.settings.announcementActive && store.settings.announcement && (
         <div className="border-b border-blue-200/70 bg-blue-600 px-4 py-2 text-center text-xs font-medium text-white dark:border-white/10 dark:bg-blue-600/90">
           {store.settings.announcement}

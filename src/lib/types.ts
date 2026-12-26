@@ -6,6 +6,11 @@ export interface ChangelogEntry {
   notes: string[];
 }
 
+export interface AppScreenshot {
+  src: string;
+  caption: string;
+}
+
 export interface AppItem {
   slug: string;
   name: string;
@@ -23,6 +28,7 @@ export interface AppItem {
   virustotalUrl: string;
   requirements: string;
   features: string[];
+  screenshots?: AppScreenshot[];
   changelog: ChangelogEntry[];
   downloads: number;
   published: boolean;

@@ -38,10 +38,18 @@ export const DEFAULT_APPS: AppItem[] = [
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), kết nối cùng mạng LAN",
     features: [
-      "Giám sát và điều khiển trực tiếp máy học sinh qua mạng LAN không cần Internet",
-      "Tự động phát đề và thu bài nộp tập trung về máy giáo viên",
-      "Tích hợp tạo câu hỏi trắc nghiệm thông minh bằng AI",
-      "Tách riêng bộ chạy Máy Giáo Viên và Máy Học Sinh, cài đặt nhanh bằng 1 click",
+      "Giám sát màn hình, khóa máy, che màn & chặn web/app học sinh qua mạng LAN không cần Internet",
+      "Trình chiếu màn hình giáo viên, truyền tệp và tự động thu bài nộp tập trung theo tên học sinh",
+      "Tích hợp tạo đề trắc nghiệm AI, ngân hàng đề, trộn đề và theo dõi bài thi trực tiếp",
+      "Quản lý sơ đồ phòng máy, danh sách lớp, sổ điểm, điểm danh & tiện ích lớp học tích hợp sẵn",
+      "Nhắn tin, gửi thông báo tức thì và điều khiển phím/chuột từ xa từng máy trạm",
+      "Tách riêng bộ chạy Máy Giáo Viên và Máy Học Sinh, cài đặt nhanh gọn bằng 1 click",
+    ],
+    screenshots: [
+      {
+        src: "/screenshots/classt-1.webp",
+        caption: "Giao diện Máy Giáo Viên — Điều khiển lớp, giao bài/thi AI và giám sát phòng máy LAN",
+      },
     ],
     changelog: [
       {
@@ -82,6 +90,12 @@ export const DEFAULT_APPS: AppItem[] = [
       "Tự động sao lưu xoay vòng 20 bản dữ liệu, chống mất dữ liệu khi cúp điện",
       "Bộ cài đặt Wizard tiếng Việt chuẩn Windows kèm mã kiểm chứng SHA-256",
     ],
+    screenshots: [
+      {
+        src: "/screenshots/boctham-1.webp",
+        caption: "Sơ đồ thi đấu loại trực tiếp, quản lý nhiều môn thi đấu và phát QR trực tiếp",
+      },
+    ],
     changelog: [
       {
         version: "1.2.0",
@@ -116,10 +130,18 @@ export const DEFAULT_APPS: AppItem[] = [
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), .NET Framework 4.8+",
     features: [
-      "Chuyển đổi tài liệu và xử lý file PDF hàng loạt cực nhanh, hoạt động 100% offline",
-      "Hỗ trợ các tác vụ phục vụ soạn giảng và xử lý văn bản văn phòng hằng ngày",
-      "Giao diện hiện đại với hệ thống chủ đề chuyển màu mượt mà",
-      "Gọn nhẹ, khởi động tức thì, bảo mật dữ liệu hoàn toàn trên máy cá nhân",
+      "8 công cụ chuyển đổi tốc độ cao: Word/Excel/PowerPoint ↔ PDF, Ảnh → PDF, Excel ↔ CSV chuẩn UTF-8 cho SMAS/VnEdu/Azota",
+      "10 công cụ xử lý PDF Pro: ghép, tách, nén, đóng dấu Watermark & xuất ảnh HD gửi Zalo",
+      "11 công cụ soạn giảng, xử lý văn bản và hỗ trợ nhận xét học sinh theo TT 27 & TT 22",
+      "Tích hợp Tiện Ích Lớp Học Số cùng 15 công cụ xử lý ảnh Pro & quản lý file hàng loạt",
+      "Hệ thống giao diện Luxury Theme Engine với 8 bảng màu hiện đại, hoạt động 100% offline",
+      "Siêu gọn nhẹ (< 1 MB), khởi động tức thì, dữ liệu bảo mật hoàn toàn trên máy cá nhân",
+    ],
+    screenshots: [
+      {
+        src: "/screenshots/converter-studio-pro-1.webp",
+        caption: "Giao diện Converter Studio Pro v15.1 — Chuyển đổi tài liệu, PDF Pro & tiện ích giáo viên",
+      },
     ],
     changelog: [
       {
@@ -157,6 +179,12 @@ export const DEFAULT_APPS: AppItem[] = [
       "Mở file có sẵn trên máy và xuất ngược lại file chuẩn Office tương thích cao",
       "Tự động lưu tài liệu liên tục trên máy, hỗ trợ tìm kiếm nhanh và in ra PDF",
       "Không cần cài đặt, không cần đăng nhập, chạy mượt cả khi mất mạng",
+    ],
+    screenshots: [
+      {
+        src: "/screenshots/personal-office-1.webp",
+        caption: "Trình soạn thảo Word, Excel, PowerPoint chạy trực tiếp trên trình duyệt — tự động lưu cục bộ",
+      },
     ],
     changelog: [
       {

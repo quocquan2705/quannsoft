@@ -36,4 +36,24 @@ const nextCfg = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf
 assert.ok(nextCfg.includes("Content-Security-Policy"), "CSP header required");
 assert.ok(nextCfg.includes("X-Frame-Options"), "X-Frame-Options header required");
 
-console.log("QuannSoft self-check passed (auth HMAC + 4 apps + favicon + security headers).");
+for (const shot of [
+  "classt-1.webp",
+  "boctham-1.webp",
+  "converter-studio-pro-1.webp",
+  "personal-office-1.webp",
+]) {
+  assert.ok(
+    fs.existsSync(path.join(process.cwd(), "public", "screenshots", shot)),
+    `Missing app screenshot: ${shot}`,
+  );
+}
+const detailPage = fs.readFileSync(
+  path.join(process.cwd(), "src", "app", "apps", "[slug]", "page.tsx"),
+  "utf8",
+);
+assert.ok(
+  detailPage.includes("generateStaticParams"),
+  "Detail page must export generateStaticParams for CDN caching",
+);
+
+console.log("QuannSoft self-check passed (auth HMAC + 4 apps + screenshots + SSG + security headers).");

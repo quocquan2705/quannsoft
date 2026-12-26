@@ -221,7 +221,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                         id="fb-app"
                         value={appSlug}
                         onChange={(e) => setAppSlug(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-normal font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
                       >
                         <option value="general">Chung / Đề xuất app mới</option>
                         {apps.map((a) => (
@@ -242,9 +242,9 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                         id="fb-kind"
                         value={kind}
                         onChange={(e) => setKind(e.target.value as FeedbackKind)}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-normal font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
                       >
-                        <option value="feature">Đề xuất tính năng / App mới</option>
+                        <option value="feature">Đề xuất tính năng / App</option>
                         <option value="bug">Báo lỗi</option>
                         <option value="question">Hỏi cách dùng</option>
                       </select>

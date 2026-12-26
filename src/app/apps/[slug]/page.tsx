@@ -11,14 +11,19 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { SITE } from "@/config/site";
+import { DEFAULT_APPS, SITE } from "@/config/site";
 import { getAppBySlug, getPublishedApps } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { CopyHashButton } from "@/components/CopyHashButton";
 import { AppLogo } from "@/components/AppLogo";
+import { AppScreenshotGallery } from "@/components/AppScreenshotGallery";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return DEFAULT_APPS.map((a) => ({ slug: a.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -155,6 +160,8 @@ export default async function AppDetailPage({
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Main Column */}
           <div className="space-y-5 lg:col-span-2">
+            <AppScreenshotGallery screenshots={app.screenshots} appName={app.name} />
+
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
                 Giới thiệu
@@ -164,13 +171,13 @@ export default async function AppDetailPage({
               </p>
 
               <h3 className="mt-6 font-display text-sm font-bold text-slate-950 dark:text-white">
-                Tính năng chính
+                Tính năng nổi bật
               </h3>
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {app.features.map((feat) => (
                   <li
                     key={feat}
-                    className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300"
+                    className="flex items-start gap-2.5 rounded-xl border border-slate-200/75 bg-slate-50/75 p-3 text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-white/[0.03] dark:text-slate-300"
                   >
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400" />
                     <span>{feat}</span>

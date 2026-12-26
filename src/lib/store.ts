@@ -34,10 +34,38 @@ function getSupabase(): SupabaseClient {
 }
 
 // --- Local JSON store (dung ngay tren may, khong can cau hinh DB truoc) ---
+function hydrateAppDefaults(item: AppItem, defaultsBySlug: Map<string, AppItem>): AppItem {
+  const def = defaultsBySlug.get(item.slug);
+  if (!def) return item;
+  const merged = { ...item };
+  if (!merged.downloadUrl && def.downloadUrl) {
+    merged.downloadUrl = def.downloadUrl;
+    merged.fileSize = def.fileSize;
+    if (merged.slug === "boctham" && merged.version === "1.2.0") {
+      merged.version = def.version;
+    }
+  }
+  if (!merged.sha256 && def.sha256) {
+    merged.sha256 = def.sha256;
+  }
+  if ((!merged.screenshots || merged.screenshots.length === 0) && def.screenshots?.length) {
+    merged.screenshots = def.screenshots;
+  }
+  if (def.features.length > merged.features.length && merged.features.length <= 4) {
+    merged.features = def.features;
+  }
+  return merged;
+}
+
 async function readLocalStore(): Promise<StoreData> {
+  const defaultsBySlug = new Map(createInitialStore().apps.map((a) => [a.slug, a]));
   try {
     const raw = await fs.readFile(LOCAL_STORE_PATH, "utf8");
-    return JSON.parse(raw) as StoreData;
+    const parsed = JSON.parse(raw) as StoreData;
+    return {
+      ...parsed,
+      apps: parsed.apps.map((a) => hydrateAppDefaults(a, defaultsBySlug)),
+    };
   } catch {
     const initial = createInitialStore();
     await writeLocalStore(initial);
@@ -116,23 +144,27 @@ function rowToFeedback(r: Record<string, unknown>): FeedbackItem {
   };
 }
 
-// --- GitHub Releases sync (cache 5 phut de tranh rate-limit) ---
+// --- GitHub Releases sync (cache 1 gio cho luot tai + 5 phut cho latest release) ---
 const releaseCache = new Map<
   string,
-  { expiresAt: number; version?: string; downloadUrl?: string; fileSize?: string }
+  { expiresAt: number; version?: string; downloadUrl?: string; fileSize?: string; downloads?: number }
 >();
 
-export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
-  if (!app.githubRepo || !/^[\w.-]+\/[\w.-]+$/.test(app.githubRepo)) return app;
+const tagDownloadsCache = new Map<
+  string,
+  { expiresAt: number; counts: Record<string, number> }
+>();
 
-  const cached = releaseCache.get(app.githubRepo);
+async function getGithubAssetDownloads(downloadUrl: string): Promise<number> {
+  const match = downloadUrl.match(
+    /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/download\/([^/]+)\/([^/?#]+)/i,
+  );
+  if (!match) return 0;
+  const [, repo, tag, assetName] = match;
+  const cacheKey = `${repo}@${tag}`;
+  const cached = tagDownloadsCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return {
-      ...app,
-      version: cached.version || app.version,
-      downloadUrl: cached.downloadUrl || app.downloadUrl,
-      fileSize: cached.fileSize || app.fileSize,
-    };
+    return cached.counts[assetName] ?? 0;
   }
 
   try {
@@ -144,39 +176,102 @@ export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
       headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     }
     const res = await fetch(
-      `https://api.github.com/repos/${app.githubRepo}/releases/latest`,
-      { headers, next: { revalidate: 300 } },
+      `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`,
+      { headers, next: { revalidate: 3600 } },
     );
-    if (!res.ok) return app;
-
+    if (!res.ok) return 0;
     const json = (await res.json()) as {
-      tag_name?: string;
-      assets?: Array<{ name: string; browser_download_url: string; size: number }>;
+      assets?: Array<{ name: string; download_count?: number }>;
     };
-    const version = json.tag_name?.replace(/^v/i, "");
-    const asset =
-      json.assets?.find((a) => /\.(exe|msi|zip|dmg)$/i.test(a.name)) ||
-      json.assets?.[0];
-    const fileSize = asset
-      ? `${(asset.size / (1024 * 1024)).toFixed(1)} MB`
-      : undefined;
-
-    releaseCache.set(app.githubRepo, {
-      expiresAt: Date.now() + 5 * 60 * 1000,
-      version,
-      downloadUrl: asset?.browser_download_url,
-      fileSize,
+    const counts: Record<string, number> = {};
+    for (const a of json.assets ?? []) {
+      counts[a.name] = Number(a.download_count ?? 0);
+    }
+    tagDownloadsCache.set(cacheKey, {
+      expiresAt: Date.now() + 60 * 60 * 1000,
+      counts,
     });
-
-    return {
-      ...app,
-      version: version || app.version,
-      downloadUrl: asset?.browser_download_url || app.downloadUrl,
-      fileSize: fileSize || app.fileSize,
-    };
+    return counts[assetName] ?? 0;
   } catch {
-    return app;
+    return 0;
   }
+}
+
+export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
+  let enriched = app;
+
+  if (app.githubRepo && /^[\w.-]+\/[\w.-]+$/.test(app.githubRepo)) {
+    const cached = releaseCache.get(app.githubRepo);
+    if (cached && cached.expiresAt > Date.now()) {
+      enriched = {
+        ...app,
+        version: cached.version || app.version,
+        downloadUrl: cached.downloadUrl || app.downloadUrl,
+        fileSize: cached.fileSize || app.fileSize,
+        downloads: Math.max(app.downloads, cached.downloads ?? 0),
+      };
+    } else {
+      try {
+        const headers: Record<string, string> = {
+          Accept: "application/vnd.github+json",
+          "User-Agent": "QuannSoft-Portal",
+        };
+        if (process.env.GITHUB_TOKEN) {
+          headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+        }
+        const res = await fetch(
+          `https://api.github.com/repos/${app.githubRepo}/releases/latest`,
+          { headers, next: { revalidate: 300 } },
+        );
+        if (res.ok) {
+          const json = (await res.json()) as {
+            tag_name?: string;
+            assets?: Array<{
+              name: string;
+              browser_download_url: string;
+              size: number;
+              download_count?: number;
+            }>;
+          };
+          const version = json.tag_name?.replace(/^v/i, "");
+          const asset =
+            json.assets?.find((a) => /\.(exe|msi|zip|dmg)$/i.test(a.name)) ||
+            json.assets?.[0];
+          const fileSize = asset
+            ? `${(asset.size / (1024 * 1024)).toFixed(1)} MB`
+            : undefined;
+          const downloads = Number(asset?.download_count ?? 0);
+
+          releaseCache.set(app.githubRepo, {
+            expiresAt: Date.now() + 5 * 60 * 1000,
+            version,
+            downloadUrl: asset?.browser_download_url,
+            fileSize,
+            downloads,
+          });
+
+          enriched = {
+            ...app,
+            version: version || app.version,
+            downloadUrl: asset?.browser_download_url || app.downloadUrl,
+            fileSize: fileSize || app.fileSize,
+            downloads: Math.max(app.downloads, downloads),
+          };
+        }
+      } catch {
+        // keep existing app metadata on network error
+      }
+    }
+  }
+
+  if (enriched.downloadUrl) {
+    const ghDownloads = await getGithubAssetDownloads(enriched.downloadUrl);
+    if (ghDownloads > enriched.downloads) {
+      enriched = { ...enriched, downloads: ghDownloads };
+    }
+  }
+
+  return enriched;
 }
 
 // --- Public Data API ---
@@ -194,21 +289,9 @@ export async function getStoreData(): Promise<StoreData> {
 
   const defaultsBySlug = new Map(createInitialStore().apps.map((a) => [a.slug, a]));
 
-  let apps = (appsRes.data ?? []).map((r) => {
-    const item = rowToApp(r as Record<string, unknown>);
-    const def = defaultsBySlug.get(item.slug);
-    if (!item.downloadUrl && def?.downloadUrl) {
-      item.downloadUrl = def.downloadUrl;
-      item.fileSize = def.fileSize;
-      if (item.slug === "boctham" && item.version === "1.2.0") {
-        item.version = def.version;
-      }
-    }
-    if (!item.sha256 && def?.sha256) {
-      item.sha256 = def.sha256;
-    }
-    return item;
-  });
+  let apps = (appsRes.data ?? []).map((r) =>
+    hydrateAppDefaults(rowToApp(r as Record<string, unknown>), defaultsBySlug),
+  );
   if (apps.length === 0) {
     const initial = createInitialStore();
     await sb.from("apps").upsert(initial.apps.map(appToRow));
