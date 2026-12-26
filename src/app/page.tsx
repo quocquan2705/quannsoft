@@ -1,11 +1,10 @@
-import Link from "next/link";
-import { SITE } from "@/config/site";
 import { getPublishedApps, getStoreData } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { AppShowcase } from "@/components/AppShowcase";
 import { SupportStrip } from "@/components/SupportStrip";
+import { SiteFooter } from "@/components/SiteFooter";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [apps, store] = await Promise.all([getPublishedApps(), getStoreData()]);
@@ -25,21 +24,7 @@ export default async function HomePage() {
         <SupportStrip apps={apps} />
       </main>
 
-      <footer className="border-t border-slate-200/70 bg-white/60 py-5 text-xs text-slate-500 backdrop-blur-md dark:border-white/10 dark:bg-[#070B14]/70 dark:text-slate-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-          <span>
-            © {new Date().getFullYear()}{" "}
-            <strong className="text-slate-800 dark:text-slate-200">{SITE.name}</strong> —{" "}
-            {SITE.author}
-          </span>
-          <div className="flex items-center gap-4">
-            <span>Zalo: {SITE.zaloContact}</span>
-            <Link href="/admin" className="hover:text-blue-600 dark:hover:text-sky-400">
-              Quản trị
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

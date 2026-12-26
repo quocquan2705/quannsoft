@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateApp } from "@/lib/store";
 
@@ -55,6 +56,8 @@ export async function PATCH(
     if (!updated) {
       return NextResponse.json({ error: "Không tìm thấy ứng dụng." }, { status: 404 });
     }
+    revalidatePath("/");
+    revalidatePath(`/apps/${slug}`);
     return NextResponse.json({ ok: true, app: updated });
   } catch (err) {
     const detail = err instanceof Error ? err.message : "Không thể cập nhật.";

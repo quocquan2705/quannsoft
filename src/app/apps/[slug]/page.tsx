@@ -9,14 +9,16 @@ import {
   ExternalLink,
   History,
   ShieldCheck,
+  Terminal,
 } from "lucide-react";
 import { SITE } from "@/config/site";
 import { getAppBySlug, getPublishedApps } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { CopyHashButton } from "@/components/CopyHashButton";
 import { AppLogo } from "@/components/AppLogo";
+import { SiteFooter } from "@/components/SiteFooter";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -29,11 +31,25 @@ export async function generateMetadata({
   return {
     title: `${app.name} v${app.version}`,
     description: app.tagline,
+    alternates: {
+      canonical: `/apps/${app.slug}`,
+    },
     openGraph: {
       title: `${app.name} v${app.version} — ${SITE.name}`,
       description: app.tagline,
     },
   };
+}
+
+function getInstallerFilename(url: string, slug: string): string {
+  try {
+    const clean = url.split("?")[0];
+    const last = clean.split("/").pop();
+    if (last && last.includes(".")) return last;
+  } catch {
+    // fallback below
+  }
+  return `${slug}-setup.exe`;
 }
 
 export default async function AppDetailPage({
@@ -45,8 +61,39 @@ export default async function AppDetailPage({
   const [app, apps] = await Promise.all([getAppBySlug(slug), getPublishedApps()]);
   if (!app || !app.published) notFound();
 
+  const isWebApp = Boolean(app.liveUrl && !app.downloadUrl);
+  const installerFile = getInstallerFilename(app.downloadUrl, app.slug);
+  const psVerifyCmd = `Get-FileHash .\\${installerFile} -Algorithm SHA256`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: app.name,
+    description: app.description,
+    softwareVersion: app.version,
+    operatingSystem: app.platform,
+    applicationCategory:
+      app.category === "teacher" ? "EducationalApplication" : "BusinessApplication",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "VND",
+    },
+    author: {
+      "@type": "Person",
+      name: SITE.author,
+    },
+    url: `${SITE.url.replace(/\/+$/, "")}/apps/${app.slug}`,
+    ...(app.downloadUrl ? { downloadUrl: app.downloadUrl } : {}),
+  };
+
   return (
     <div className="studio-backdrop flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <Navbar apps={apps} />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
@@ -61,7 +108,7 @@ export default async function AppDetailPage({
         {/* App Header Card with Real Logo */}
         <div className="mt-5 flex flex-col justify-between gap-5 rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm sm:flex-row sm:items-center dark:border-white/10 dark:bg-[#0E1525]/90">
           <div className="flex items-center gap-4">
-            <AppLogo slug={app.slug} name={app.name} size="lg" />
+            <AppLogo slug={app.slug} name={app.name} size="lg" priority />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
@@ -87,8 +134,8 @@ export default async function AppDetailPage({
               <a
                 href={`/api/download/${app.slug}`}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-600 px-6 text-xs font-semibold text-white shadow-md shadow-emerald-600/25 ring-1 ring-white/20 transition hover:from-emerald-400 hover:to-emerald-500"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-6 text-xs font-bold text-slate-950 shadow-md shadow-emerald-600/25 ring-1 ring-white/20 transition hover:brightness-110"
               >
                 <ExternalLink className="h-4 w-4" />
                 Mở dùng ngay
@@ -96,7 +143,7 @@ export default async function AppDetailPage({
             ) : (
               <a
                 href={`/api/download/${app.slug}`}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-blue-600 to-blue-700 px-6 text-xs font-semibold text-white shadow-md shadow-blue-600/25 ring-1 ring-white/20 transition hover:from-blue-500 hover:to-blue-600"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 px-6 text-xs font-bold text-white shadow-md shadow-blue-600/25 ring-1 ring-white/20 transition hover:brightness-110"
               >
                 <Download className="h-4 w-4" />
                 Tải xuống v{app.version}
@@ -179,12 +226,14 @@ export default async function AppDetailPage({
                     {app.fileSize}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-white/8">
-                  <dt className="text-slate-500">Lượt tải</dt>
-                  <dd className="font-mono font-semibold text-blue-600 dark:text-sky-400">
-                    {app.downloads.toLocaleString("vi-VN")}
-                  </dd>
-                </div>
+                {app.downloads > 0 && (
+                  <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-white/8">
+                    <dt className="text-slate-500">Lượt tải</dt>
+                    <dd className="font-mono font-semibold text-blue-600 dark:text-sky-400">
+                      {app.downloads.toLocaleString("vi-VN")}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt className="text-slate-500">Yêu cầu</dt>
                   <dd className="mt-1 font-medium text-slate-700 dark:text-slate-300">
@@ -201,26 +250,49 @@ export default async function AppDetailPage({
               </div>
 
               <div className="mt-3 space-y-3 text-xs">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">SHA-256</span>
-                    {app.sha256 && <CopyHashButton value={app.sha256} />}
-                  </div>
-                  <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2.5 font-mono text-[11px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
-                    {app.sha256 || "Chưa cập nhật"}
-                  </code>
-                </div>
+                {isWebApp ? (
+                  <p className="rounded-xl bg-emerald-50 p-3 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    Chạy trực tiếp trên trình duyệt qua HTTPS — không cần file cài đặt.
+                  </p>
+                ) : (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">SHA-256</span>
+                        {app.sha256 && <CopyHashButton value={app.sha256} />}
+                      </div>
+                      <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2.5 font-mono text-[11px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                        {app.sha256 || "Đang cập nhật"}
+                      </code>
+                    </div>
 
-                {app.virustotalUrl && (
-                  <a
-                    href={app.virustotalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-                  >
-                    Kết quả VirusTotal
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+                    {app.sha256 && (
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1 text-slate-500">
+                            <Terminal className="h-3 w-3" />
+                            Lệnh kiểm tra (PowerShell)
+                          </span>
+                          <CopyHashButton value={psVerifyCmd} />
+                        </div>
+                        <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2 font-mono text-[10px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                          {psVerifyCmd}
+                        </code>
+                      </div>
+                    )}
+
+                    {app.virustotalUrl && (
+                      <a
+                        href={app.virustotalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                      >
+                        Kết quả VirusTotal
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </>
                 )}
 
                 <div className="border-t border-slate-100 pt-3 dark:border-white/8">
@@ -240,6 +312,8 @@ export default async function AppDetailPage({
           </aside>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

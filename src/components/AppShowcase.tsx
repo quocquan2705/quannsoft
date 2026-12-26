@@ -135,7 +135,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                 </div>
 
                 <div className="mt-4 flex items-center gap-4">
-                  <AppLogo slug={featured.slug} name={featured.name} size="lg" />
+                  <AppLogo slug={featured.slug} name={featured.name} size="lg" priority />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
@@ -171,7 +171,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                     <a
                       href={`/api/download/${featured.slug}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-6 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/25 ring-1 ring-white/30 transition hover:brightness-110 active:scale-[0.98]"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -286,6 +286,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
+                aria-label="Lọc nhanh phần mềm"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Lọc nhanh phần mềm..."
@@ -345,7 +346,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
               aria-label="Sắp xếp phần mềm"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0E1629] dark:text-slate-200"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-normal font-semibold text-slate-700 outline-none focus:border-sky-500 dark:border-white/10 dark:bg-[#0E1629] dark:text-slate-200"
             >
               <option value="default">Sắp xếp: Mặc định</option>
               <option value="downloads">Tải nhiều nhất</option>
@@ -454,10 +455,16 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                 {/* Unified Action Bar with QR + Copy + Detail + Download */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5 dark:border-white/8 dark:bg-white/[0.025]">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      <Download className="h-3.5 w-3.5 text-sky-500" />
-                      {app.downloads.toLocaleString("vi-VN")}
-                    </span>
+                    {app.downloads > 0 ? (
+                      <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <Download className="h-3.5 w-3.5 text-sky-500" />
+                        {app.downloads.toLocaleString("vi-VN")}
+                      </span>
+                    ) : (
+                      <span className="pr-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Miễn phí
+                      </span>
+                    )}
 
                     <button
                       type="button"
@@ -497,7 +504,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                       <a
                         href={`/api/download/${app.slug}`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-4 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-600/25 transition hover:brightness-110 active:scale-[0.98]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -540,7 +547,8 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                         v{app.version}
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {app.platform} • {app.fileSize} • {app.downloads} lượt
+                        {app.platform} • {app.fileSize}
+                        {app.downloads > 0 ? ` • ${app.downloads.toLocaleString("vi-VN")} lượt` : ""}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">
@@ -580,7 +588,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                     <a
                       href={`/api/download/${app.slug}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 px-3.5 text-xs font-bold text-slate-950"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />

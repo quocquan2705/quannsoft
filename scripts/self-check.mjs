@@ -28,5 +28,12 @@ assert.ok(
   fs.existsSync(path.join(process.cwd(), "public", "office", "index.html")),
   "Personal Office web app must exist at public/office/index.html",
 );
+assert.ok(
+  fs.existsSync(path.join(process.cwd(), "src", "app", "icon.svg")),
+  "Favicon icon.svg must exist",
+);
+const nextCfg = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+assert.ok(nextCfg.includes("Content-Security-Policy"), "CSP header required");
+assert.ok(nextCfg.includes("X-Frame-Options"), "X-Frame-Options header required");
 
-console.log("QuannSoft self-check passed (auth HMAC + 4 apps + Personal Office bundle).");
+console.log("QuannSoft self-check passed (auth HMAC + 4 apps + favicon + security headers).");

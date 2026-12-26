@@ -51,32 +51,35 @@ export function Navbar({ apps }: { apps: AppItem[] }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#070B14]/75">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 font-display text-xs font-extrabold tracking-tight text-white shadow-sm shadow-blue-600/30 ring-1 ring-white/25">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-[#05070E]/80">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 font-display text-xs font-extrabold tracking-tight text-white shadow-sm shadow-blue-600/30 ring-1 ring-white/25">
               QS
             </span>
             <div className="leading-none">
               <span className="block font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
                 {SITE.name}
               </span>
-              <span className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="mt-0.5 hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
                 {SITE.author}
               </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <nav
+            aria-label="Điều hướng chính"
+            className="flex shrink-0 items-center gap-1.5 sm:gap-2"
+          >
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="inline-flex h-10 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/90 px-4 text-xs font-medium text-slate-600 shadow-xs transition duration-150 hover:border-blue-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:bg-white/10 dark:hover:text-white"
-              aria-label="Tìm nhanh phần mềm"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white/90 text-xs font-medium text-slate-600 shadow-xs transition duration-150 hover:border-blue-300 hover:text-slate-950 sm:h-10 sm:w-auto sm:px-4 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:bg-white/10 dark:hover:text-white"
+              aria-label="Tìm nhanh phần mềm (Ctrl+K)"
             >
-              <Search className="h-3.5 w-3.5 text-slate-400" />
+              <Search className="h-4 w-4 text-slate-500 sm:h-3.5 sm:w-3.5 dark:text-slate-400" />
               <span className="hidden sm:inline">Tìm nhanh phần mềm...</span>
-              <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-white/10 dark:bg-white/10 dark:text-slate-300">
+              <kbd className="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:inline-block dark:border-white/10 dark:bg-white/10 dark:text-slate-300">
                 Ctrl K
               </kbd>
             </button>
@@ -84,7 +87,7 @@ export function Navbar({ apps }: { apps: AppItem[] }) {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-600 shadow-xs transition duration-150 hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-600 shadow-xs transition duration-150 hover:border-slate-300 hover:text-slate-950 sm:h-10 sm:w-10 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
               aria-label="Đổi giao diện sáng tối"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -92,17 +95,21 @@ export function Navbar({ apps }: { apps: AppItem[] }) {
 
             <Link
               href="/admin"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-4 text-xs font-semibold text-slate-700 shadow-xs transition duration-150 hover:border-blue-300 hover:text-blue-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-sky-400/40 dark:hover:bg-white/10 dark:hover:text-white"
+              aria-label="Trang quản trị"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white/90 text-xs font-semibold text-slate-700 shadow-xs transition duration-150 hover:border-blue-300 hover:text-blue-700 sm:h-10 sm:w-auto sm:px-4 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-sky-400/40 dark:hover:bg-white/10 dark:hover:text-white"
             >
               <Lock className="h-3.5 w-3.5" />
-              <span>Quản trị</span>
+              <span className="hidden sm:inline">Quản trị</span>
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
       {paletteOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tìm nhanh phần mềm"
           className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/65 px-4 pt-20 backdrop-blur-sm"
           onClick={() => setPaletteOpen(false)}
         >
@@ -115,6 +122,7 @@ export function Navbar({ apps }: { apps: AppItem[] }) {
               <input
                 type="text"
                 autoFocus
+                aria-label="Từ khóa tìm phần mềm"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Gõ tên phần mềm (ClassT, Bốc Thăm, Converter, Office)..."

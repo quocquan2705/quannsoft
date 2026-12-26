@@ -70,6 +70,9 @@ export function QrShareModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-md"
       onClick={onClose}
     >
@@ -81,7 +84,10 @@ export function QrShareModal({
           <div className="flex items-center gap-3">
             <AppLogo slug={app.slug} name={app.name} size="sm" />
             <div>
-              <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
+              <h2
+                id="qr-modal-title"
+                className="font-display text-sm font-bold text-slate-950 dark:text-white"
+              >
                 Chia sẻ {app.name}
               </h2>
               <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -132,6 +138,8 @@ export function QrShareModal({
               <img
                 src={qrDataUrl}
                 alt={`Mã QR tải ${app.name}`}
+                width={208}
+                height={208}
                 className="h-52 w-52 rounded-xl bg-white p-2 shadow-sm"
               />
             ) : (

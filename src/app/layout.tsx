@@ -5,24 +5,31 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-inter",
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
+  weight: ["700", "800"],
   display: "swap",
   variable: "--font-jakarta",
 });
 
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
+  preload: false,
   variable: "--font-jetbrains",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: `${SITE.name} — ${SITE.tagline}`,
     template: `%s | ${SITE.name}`,
@@ -63,7 +70,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen font-sans selection:bg-sky-500/25 selection:text-sky-200">
+      <body className="min-h-screen overflow-x-clip font-sans selection:bg-sky-500/25 selection:text-sky-200">
         {children}
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
@@ -23,6 +23,15 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,6 +66,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
           <div className="flex flex-col items-stretch justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center">
             <button
               type="button"
+              aria-expanded={guideOpen}
               onClick={() => setGuideOpen((v) => !v)}
               className="inline-flex items-center gap-2.5 text-left text-xs font-semibold text-slate-700 transition hover:text-blue-700 dark:text-slate-300 dark:hover:text-sky-400"
             >
@@ -79,7 +89,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
               className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-800 shadow-xs transition duration-150 hover:border-blue-300 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" />
-              Góp ý / Báo lỗi
+              Góp ý / Đề xuất phần mềm
             </button>
           </div>
 
@@ -99,7 +109,8 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                   2. Kiểm tra mã SHA-256
                 </p>
                 <p className="mt-1">
-                  Mở trang <strong>Chi tiết</strong> từng phần mềm để đối chiếu mã SHA-256 hoặc xem kết quả VirusTotal.
+                  Mở trang <strong>Chi tiết</strong> từng phần mềm để sao chép lệnh{" "}
+                  <code>Get-FileHash</code> đối chiếu mã SHA-256 gốc.
                 </p>
               </div>
               <div>
@@ -117,6 +128,9 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
 
       {modalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feedback-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4 backdrop-blur-sm"
           onClick={() => setModalOpen(false)}
         >
@@ -125,8 +139,11 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
-              <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
-                Gửi góp ý / Báo lỗi
+              <h2
+                id="feedback-modal-title"
+                className="font-display text-sm font-bold text-slate-950 dark:text-white"
+              >
+                Góp ý / Đề xuất phần mềm
               </h2>
               <button
                 type="button"
@@ -157,44 +174,56 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                 <form onSubmit={onSubmit} className="space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label
+                        htmlFor="fb-name"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
                         Họ tên *
                       </label>
                       <input
+                        id="fb-name"
                         type="text"
                         required
                         minLength={2}
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
                         placeholder="Tên của bạn"
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5 dark:text-white"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label
+                        htmlFor="fb-contact"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
                         Zalo / Email
                       </label>
                       <input
+                        id="fb-contact"
                         type="text"
                         value={contact}
                         onChange={(e) => setContact(e.target.value)}
                         placeholder="Không bắt buộc"
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5 dark:text-white"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label
+                        htmlFor="fb-app"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
                         Phần mềm
                       </label>
                       <select
+                        id="fb-app"
                         value={appSlug}
                         onChange={(e) => setAppSlug(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120]"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-normal font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
                       >
-                        <option value="general">Chung / QuannSoft</option>
+                        <option value="general">Chung / Đề xuất app mới</option>
                         {apps.map((a) => (
                           <option key={a.slug} value={a.slug}>
                             {a.name}
@@ -203,15 +232,19 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <label
+                        htmlFor="fb-kind"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
                         Phân loại
                       </label>
                       <select
+                        id="fb-kind"
                         value={kind}
                         onChange={(e) => setKind(e.target.value as FeedbackKind)}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120]"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-normal font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120] dark:text-white"
                       >
-                        <option value="feature">Đề xuất tính năng</option>
+                        <option value="feature">Đề xuất tính năng / App mới</option>
                         <option value="bug">Báo lỗi</option>
                         <option value="question">Hỏi cách dùng</option>
                       </select>
@@ -219,17 +252,21 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label
+                      htmlFor="fb-message"
+                      className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    >
                       Nội dung *
                     </label>
                     <textarea
+                      id="fb-message"
                       required
                       minLength={8}
                       rows={3}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Mô tả ngắn vấn đề hoặc góp ý..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
+                      placeholder="Mô tả ngắn vấn đề hoặc ý tưởng phần mềm bạn cần..."
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5 dark:text-white"
                     />
                   </div>
 

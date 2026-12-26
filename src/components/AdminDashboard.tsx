@@ -198,17 +198,21 @@ export function AdminDashboard({
 
           <form onSubmit={onLogin} className="mt-5 space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              <label
+                htmlFor="admin-password"
+                className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+              >
                 Mật khẩu
               </label>
               <input
+                id="admin-password"
                 type="password"
                 required
                 autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Nhập mật khẩu quản trị..."
-                className="h-10 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm outline-none focus:border-teal-600 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950"
+                className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none placeholder:text-zinc-500 focus:border-teal-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-400"
               />
             </div>
 
@@ -642,11 +646,12 @@ export function AdminDashboard({
 
                     <div className="flex items-center gap-2">
                       <select
+                        aria-label="Trạng thái phản hồi"
                         value={item.status}
                         onChange={(e) =>
                           void setFbStatus(item.id, e.target.value as FeedbackStatus)
                         }
-                        className="h-8 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
+                        className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs leading-normal font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                       >
                         <option value="new">Mới</option>
                         <option value="in_progress">Đang xử lý</option>
