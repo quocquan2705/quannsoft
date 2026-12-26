@@ -200,6 +200,44 @@ export const DEFAULT_APPS: AppItem[] = [
     published: true,
     updatedAt: "2026-12-25T10:00:00.000Z",
   },
+  {
+    slug: "edugame",
+    name: "QuannSoft EduGame",
+    tagline: "Trò chơi học tập tương tác Multiplayer Realtime & Giao bài về nhà",
+    description:
+      "Nền tảng tổ chức trò chơi trắc nghiệm trực tiếp cho cả lớp 40–50 học sinh bằng mã QR (chế độ Đào Kho Báu lật kèo) và giao bài về nhà dạng Thủ Thành Tri Thức. Hỗ trợ soạn đề, dán nhanh, import Excel (.xlsx) có file mẫu và xuất báo cáo thống kê câu sai nhiều nhất.",
+    category: "webapp",
+    platform: "Trình duyệt / Realtime",
+    version: "1.0.0",
+    fileSize: "Web App",
+    badge: "Mới nhất",
+    downloadUrl: "",
+    liveUrl: "/edugame",
+    githubRepo: "",
+    sha256: "",
+    virustotalUrl: "",
+    requirements: "Trình duyệt hiện đại trên máy tính, máy chiếu và điện thoại học sinh",
+    features: [
+      "Tổ chức phòng chơi Multiplayer Realtime 40–50 học sinh bằng mã 6 ký tự & mã QR (không cần tài khoản)",
+      "2 chế độ trò chơi dùng chung 1 bộ đề: Đào Kho Báu (mở rương lật kèo) & Thủ Thành Tri Thức (giao bài về nhà)",
+      "Soạn câu hỏi, dán nhanh nhiều câu, import từ file Excel (.xlsx) có sẵn file mẫu & xuất/nhập JSON",
+      "Báo cáo tự động điểm từng học sinh, Top câu hỏi sai nhiều nhất và xuất file Excel (.xlsx) 1 bấm",
+      "Tích hợp sẵn 2 bộ đề mẫu (Tin học & Tiếng Anh) cùng chế độ Demo Local dùng thử ngay",
+    ],
+    changelog: [
+      {
+        version: "1.0.0",
+        date: "2026-12-26",
+        notes: [
+          "Ra mắt v1.0 với 2 chế độ trò chơi Đào Kho Báu & Thủ Thành Tri Thức",
+          "Hỗ trợ đồng bộ Realtime (Supabase / Demo Local), nhập xuất Excel và báo cáo thống kê lớp học",
+        ],
+      },
+    ],
+    downloads: 0,
+    published: true,
+    updatedAt: "2026-12-26T09:00:00.000Z",
+  },
 ];
 
 export function createInitialStore(): StoreData {

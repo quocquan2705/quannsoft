@@ -15,6 +15,10 @@ const LOGO_MAP: Record<string, { src: string; glow: string }> = {
     src: "/logos/personal-office.svg",
     glow: "from-blue-600/25 via-emerald-500/25 to-orange-500/25",
   },
+  edugame: {
+    src: "/logos/edugame.svg",
+    glow: "from-sky-500/35 via-blue-600/30 to-emerald-500/30",
+  },
 };
 
 export function AppLogo({

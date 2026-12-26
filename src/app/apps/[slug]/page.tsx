@@ -160,7 +160,11 @@ export default async function AppDetailPage({
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Main Column */}
           <div className="space-y-5 lg:col-span-2">
-            <AppScreenshotGallery screenshots={app.screenshots} appName={app.name} />
+            <AppScreenshotGallery
+              screenshots={app.screenshots}
+              demoVideoUrl={app.demoVideoUrl}
+              appName={app.name}
+            />
 
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">

@@ -29,6 +29,7 @@ export interface AppItem {
   requirements: string;
   features: string[];
   screenshots?: AppScreenshot[];
+  demoVideoUrl?: string;
   changelog: ChangelogEntry[];
   downloads: number;
   published: boolean;

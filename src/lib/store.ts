@@ -58,13 +58,20 @@ function hydrateAppDefaults(item: AppItem, defaultsBySlug: Map<string, AppItem>)
 }
 
 async function readLocalStore(): Promise<StoreData> {
-  const defaultsBySlug = new Map(createInitialStore().apps.map((a) => [a.slug, a]));
+  const initialApps = createInitialStore().apps;
+  const defaultsBySlug = new Map(initialApps.map((a) => [a.slug, a]));
   try {
     const raw = await fs.readFile(LOCAL_STORE_PATH, "utf8");
     const parsed = JSON.parse(raw) as StoreData;
+    const existingSlugs = new Set(parsed.apps.map((a) => a.slug));
+    const missingDefaults = initialApps.filter((a) => !existingSlugs.has(a.slug));
+    const mergedApps = [
+      ...parsed.apps.map((a) => hydrateAppDefaults(a, defaultsBySlug)),
+      ...missingDefaults,
+    ];
     return {
       ...parsed,
-      apps: parsed.apps.map((a) => hydrateAppDefaults(a, defaultsBySlug)),
+      apps: mergedApps,
     };
   } catch {
     const initial = createInitialStore();
@@ -287,15 +294,22 @@ export async function getStoreData(): Promise<StoreData> {
     sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
   ]);
 
-  const defaultsBySlug = new Map(createInitialStore().apps.map((a) => [a.slug, a]));
+  const initialApps = createInitialStore().apps;
+  const defaultsBySlug = new Map(initialApps.map((a) => [a.slug, a]));
 
   let apps = (appsRes.data ?? []).map((r) =>
     hydrateAppDefaults(rowToApp(r as Record<string, unknown>), defaultsBySlug),
   );
   if (apps.length === 0) {
-    const initial = createInitialStore();
-    await sb.from("apps").upsert(initial.apps.map(appToRow));
-    apps = initial.apps;
+    await sb.from("apps").upsert(initialApps.map(appToRow));
+    apps = initialApps;
+  } else {
+    const existingSlugs = new Set(apps.map((a) => a.slug));
+    const missingDefaults = initialApps.filter((a) => !existingSlugs.has(a.slug));
+    if (missingDefaults.length > 0) {
+      await sb.from("apps").upsert(missingDefaults.map(appToRow));
+      apps = [...missingDefaults, ...apps];
+    }
   }
 
   const feedback = (fbRes.data ?? []).map((r) =>

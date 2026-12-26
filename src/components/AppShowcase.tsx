@@ -10,6 +10,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Globe,
   HardDrive,
   LayoutGrid,
   List,
@@ -47,6 +48,8 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const featured = apps[spotlightIndex] ?? apps[0];
+  const featuredShot = featured?.screenshots?.[0];
+  const webApps = useMemo(() => apps.filter((a) => a.category === "webapp"), [apps]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -124,7 +127,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
 
             <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
               {/* Left: Featured App Info & CTA */}
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-sky-400">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Nổi bật trên QuannSoft</span>
@@ -136,7 +139,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
 
                 <div className="mt-4 flex items-center gap-4">
                   <AppLogo slug={featured.slug} name={featured.name} size="lg" priority />
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
                         {featured.name}
@@ -147,13 +150,13 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-slate-600 sm:text-base dark:text-slate-300">
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                       {featured.tagline}
                     </p>
                   </div>
                 </div>
 
-                <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                <ul className="mt-5 space-y-2">
                   {featured.features.slice(0, 2).map((feat) => (
                     <li
                       key={feat}
@@ -206,73 +209,206 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                 </div>
               </div>
 
-              {/* Right: Interactive 4-App Switcher Dock */}
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200/80 bg-white/75 p-3 backdrop-blur-md dark:border-white/10 dark:bg-black/30">
-                  <div className="mb-2 flex items-center justify-between px-1.5">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      Chọn nhanh ({spotlightIndex + 1}/{apps.length})
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => stepSpotlight(-1)}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
-                        aria-label="Phần mềm trước"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stepSpotlight(1)}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
-                        aria-label="Phần mềm tiếp theo"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
+              {/* Right: Live Interactive Window Mockup */}
+              <div className="lg:col-span-7">
+                {featuredShot && (
+                  <Link
+                    href={`/apps/${featured.slug}`}
+                    className="group block overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950/90 shadow-2xl shadow-slate-950/20 ring-1 ring-white/10 transition duration-300 hover:border-sky-400/50 dark:border-white/15 dark:shadow-black/60"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900/95 px-3.5 py-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex items-center gap-1.5" aria-hidden="true">
+                          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
+                          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/85" />
+                          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
+                        </span>
+                        <span className="ml-1 truncate font-mono text-[11px] font-medium text-slate-300">
+                          {featured.name} — v{featured.version}
+                        </span>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-sky-400 opacity-85 transition group-hover:opacity-100">
+                        Xem chi tiết
+                        <ArrowUpRight className="h-3 w-3" />
+                      </span>
                     </div>
-                  </div>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
+                      <img
+                        key={featuredShot.src}
+                        src={featuredShot.src}
+                        alt={`${featured.name} — ${featuredShot.caption}`}
+                        width={1400}
+                        height={875}
+                        loading="eager"
+                        decoding="async"
+                        className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.015]"
+                      />
+                    </div>
+                  </Link>
+                )}
+              </div>
+            </div>
 
-                  <div className="space-y-1.5">
-                    {apps.map((app, idx) => {
-                      const active = idx === spotlightIndex;
-                      return (
-                        <button
-                          key={app.slug}
-                          type="button"
-                          onClick={() => setSpotlightIndex(idx)}
-                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition duration-150 ${
-                            active
-                              ? "border border-sky-500/40 bg-sky-500/12 shadow-sm dark:bg-sky-500/15"
-                              : "border border-transparent hover:bg-slate-100/80 dark:hover:bg-white/5"
-                          }`}
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <AppLogo slug={app.slug} name={app.name} size="sm" />
-                            <div className="min-w-0">
-                              <div className="truncate text-xs font-bold text-slate-900 dark:text-white">
-                                {app.name}
-                              </div>
-                              <div className="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                                v{app.version} • {app.platform}
-                              </div>
-                            </div>
-                          </div>
-                          <span
-                            className={`h-2 w-2 shrink-0 rounded-full transition ${
-                              active
-                                ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]"
-                                : "bg-slate-300 dark:bg-white/15"
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
+            {/* Bottom: Horizontal 4-App Switcher Dock */}
+            <div className="relative border-t border-slate-200/80 bg-slate-50/75 px-4 py-3 sm:px-6 dark:border-white/10 dark:bg-black/30">
+              <div className="flex items-center justify-between gap-2 pb-2">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  Chuyển nhanh phần mềm ({spotlightIndex + 1}/{apps.length})
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => stepSpotlight(-1)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+                    aria-label="Phần mềm trước"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepSpotlight(1)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+                    aria-label="Phần mềm tiếp theo"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {apps.map((app, idx) => {
+                  const active = idx === spotlightIndex;
+                  return (
+                    <button
+                      key={app.slug}
+                      type="button"
+                      onClick={() => setSpotlightIndex(idx)}
+                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left transition duration-150 ${
+                        active
+                          ? "border border-sky-500/40 bg-sky-500/12 shadow-sm dark:bg-sky-500/15"
+                          : "border border-transparent hover:bg-slate-200/60 dark:hover:bg-white/5"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <AppLogo slug={app.slug} name={app.name} size="sm" />
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                            {app.name}
+                          </div>
+                          <div className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                            v{app.version} • {app.platform}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full transition ${
+                          active
+                            ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]"
+                            : "bg-slate-300 dark:bg-white/15"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
+        )}
+
+        {/* 1.5. Instant Web App Spotlight Strip */}
+        {webApps.length > 0 && (
+          <section
+            aria-label="Web App chạy ngay trên trình duyệt"
+            className="mt-6 rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/85 via-white/95 to-teal-50/70 p-5 shadow-xs dark:border-emerald-500/20 dark:from-emerald-950/35 dark:via-[#0B1120]/95 dark:to-teal-950/25"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                </span>
+                <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="font-display text-sm font-extrabold tracking-tight text-slate-950 dark:text-white">
+                  Web App — Chạy ngay không cần cài đặt
+                </h2>
+              </div>
+              <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                Mở trên mọi trình duyệt • Không cần đăng nhập
+              </span>
+            </div>
+
+            <div
+              className={`mt-4 grid gap-4 ${
+                webApps.length > 1 ? "md:grid-cols-2" : "grid-cols-1"
+              }`}
+            >
+              {webApps.map((wapp) => {
+                const shot = wapp.screenshots?.[0];
+                return (
+                  <div
+                    key={wapp.slug}
+                    className={`flex flex-col gap-4 rounded-2xl border border-emerald-200/70 bg-white/90 p-4 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90 ${
+                      webApps.length === 1 ? "md:flex-row md:items-center" : ""
+                    }`}
+                  >
+                    {shot && (
+                      <Link
+                        href={`/apps/${wapp.slug}`}
+                        className={`block shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-black/40 ${
+                          webApps.length === 1 ? "md:w-72" : "w-full"
+                        }`}
+                      >
+                        <img
+                          src={shot.src}
+                          alt={`${wapp.name} — ${shot.caption}`}
+                          width={1024}
+                          height={640}
+                          loading="lazy"
+                          className="aspect-[16/10] w-full object-cover object-top transition duration-300 hover:scale-[1.02]"
+                        />
+                      </Link>
+                    )}
+
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <AppLogo slug={wapp.slug} name={wapp.name} size="sm" />
+                          <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                            {wapp.name}
+                          </h3>
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            v{wapp.version}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
+                          {wapp.tagline}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={`/api/download/${wapp.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-4 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-600/25 transition hover:brightness-110 active:scale-[0.98]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Mở dùng ngay
+                        </a>
+                        <Link
+                          href={`/apps/${wapp.slug}`}
+                          className="inline-flex h-9 items-center gap-1 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/12 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+                        >
+                          Xem chi tiết
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* 2. Pro Command Toolbar (Search + Filter + Sort + Grid/List Toggle) */}
