@@ -14,7 +14,7 @@
   }
 
   body {
-    @apply bg-[#F5F7FB] text-slate-900 antialiased dark:bg-[#070B14] dark:text-slate-100;
+    @apply bg-[#F4F6FA] text-slate-900 antialiased dark:bg-[#05070E] dark:text-slate-100;
   }
 
   button,
@@ -24,20 +24,21 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-sky-400;
+    @apply outline-2 outline-offset-2 outline-sky-500;
   }
 }
 
 .studio-backdrop {
   background:
-    radial-gradient(60% 45% at 20% 0%, rgba(37, 99, 235, 0.11), transparent 70%),
-    radial-gradient(50% 40% at 85% 5%, rgba(14, 165, 233, 0.09), transparent 70%);
+    radial-gradient(65% 40% at 15% 0%, rgba(37, 99, 235, 0.1), transparent 70%),
+    radial-gradient(50% 35% at 88% 4%, rgba(14, 165, 233, 0.08), transparent 70%);
 }
 
 .dark .studio-backdrop {
   background:
-    radial-gradient(60% 45% at 20% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
-    radial-gradient(50% 40% at 85% 5%, rgba(99, 102, 241, 0.14), transparent 70%);
+    radial-gradient(65% 40% at 18% -5%, rgba(56, 189, 248, 0.16), transparent 68%),
+    radial-gradient(55% 40% at 85% 0%, rgba(99, 102, 241, 0.16), transparent 68%),
+    radial-gradient(45% 30% at 50% 25%, rgba(236, 72, 153, 0.05), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

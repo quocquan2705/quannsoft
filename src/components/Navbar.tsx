@@ -10,7 +10,7 @@ import { AppLogo } from "@/components/AppLogo";
 
 export function Navbar({ apps }: { apps: AppItem[] }) {
   const router = useRouter();
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [query, setQuery] = useState("");
 

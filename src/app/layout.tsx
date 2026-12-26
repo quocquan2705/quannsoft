@@ -37,15 +37,17 @@ export const metadata: Metadata = {
   },
 };
 
+// Mac dinh Dark Tech Studio; chi chuyen Light khi nguoi dung chu dong bam nut doi
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
     var saved = localStorage.getItem('quannsoft-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (saved === 'dark' || (!saved && prefersDark)) {
+    if (saved !== 'light') {
       document.documentElement.classList.add('dark');
     }
-  } catch (e) {}
+  } catch (e) {
+    document.documentElement.classList.add('dark');
+  }
 })();
 `;
 
@@ -55,13 +57,13 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`dark ${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen font-sans selection:bg-teal-500/20 selection:text-teal-800 dark:selection:text-teal-200">
+      <body className="min-h-screen font-sans selection:bg-sky-500/25 selection:text-sky-200">
         {children}
       </body>
     </html>
