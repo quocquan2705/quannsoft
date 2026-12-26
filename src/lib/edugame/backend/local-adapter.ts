@@ -391,6 +391,42 @@ export const localAdapter: GameBackend = {
     return { player: nextActor, targetPlayer: nextTarget, pointsDelta, event };
   },
 
+  async awardPoints({ code, playerId, sessionToken, delta, eventType, message }) {
+    const clean = code.trim().toUpperCase();
+    const room = getRoomsMap()[clean];
+    if (!room) throw new Error("Không tìm thấy phòng.");
+
+    const players = getPlayersByRoom(room.id);
+    const actor = players.find(
+      (p) => p.id === playerId && p.sessionToken === sessionToken && !p.isKicked
+    );
+    if (!actor) throw new Error("Phiên học sinh không hợp lệ.");
+
+    const safeDelta = Math.max(0, Math.min(Math.round(delta), 600));
+    const now = new Date().toISOString();
+    const updated: RoomPlayer = {
+      ...actor,
+      score: actor.score + safeDelta,
+      updatedAt: now,
+    };
+    const nextPlayers = players.map((p) => (p.id === actor.id ? updated : p));
+    savePlayersByRoom(room.id, nextPlayers);
+    broadcast({ kind: "players_update", code: clean, players: nextPlayers });
+
+    const event: LiveEvent = {
+      id: generateId("ev"),
+      roomCode: clean,
+      type: eventType,
+      actorName: actor.name,
+      actorClass: actor.className,
+      pointsDelta: safeDelta,
+      message,
+      timestamp: now,
+    };
+    broadcast({ kind: "live_event", code: clean, event });
+    return { player: updated, event };
+  },
+
   async submitHomeworkFinish({ code, playerId, sessionToken, score }) {
     const clean = code.trim().toUpperCase();
     const room = getRoomsMap()[clean];

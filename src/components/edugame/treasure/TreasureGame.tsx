@@ -15,6 +15,7 @@ import {
 import { backend } from "@/lib/edugame/backend";
 import { sound } from "@/lib/edugame/sound";
 import { ChestRewardType, Quiz, Room, RoomPlayer, generateId } from "@/lib/edugame/types";
+import { TreasureChestSvg } from "@/components/edugame/GameSprites";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -175,6 +176,25 @@ export function TreasureGame({ room, quiz, me, players, sessionToken }: Treasure
 
   return (
     <div className="space-y-4">
+      {/* Themed 2D Chibi Banner */}
+      <div className="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-[#091229] shadow-lg">
+        <img
+          src="/edugame/explorer-chest.jpg"
+          alt="Nhà thám hiểm Đào Kho Báu"
+          className="w-full h-36 sm:h-44 object-cover object-center opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050A18]/90 via-[#050A18]/40 to-transparent flex items-center px-5 sm:px-6">
+          <div className="space-y-1 max-w-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-400/40">
+              Đào Kho Báu · Mở Rương Lật Kèo
+            </span>
+            <p className="text-xs sm:text-sm font-semibold text-white/95">
+              Trả lời đúng để mở rương vàng, nhân đôi hoặc lật kèo bạn cùng lớp!
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* PHASE 1: QUESTION */}
       {phase === "question" && (
         <div className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0B1120]/95 p-5 sm:p-6 space-y-5 shadow-lg animate-pop">
@@ -271,12 +291,10 @@ export function TreasureGame({ room, quiz, me, players, sessionToken }: Treasure
                 type="button"
                 disabled={submitting}
                 onClick={() => handlePickChest(idx)}
-                className="group rounded-2xl border-2 border-amber-400/40 bg-gradient-to-b from-amber-500/15 to-orange-500/10 hover:from-amber-400/25 hover:to-orange-500/20 hover:border-amber-400 hover:-translate-y-1 p-4 sm:p-6 flex flex-col items-center justify-center gap-2.5 transition cursor-pointer disabled:opacity-60"
+                className="group animate-wiggle rounded-2xl border-2 border-amber-400/45 bg-gradient-to-b from-amber-500/20 via-amber-900/20 to-slate-950/60 hover:border-amber-300 hover:-translate-y-1.5 p-3 sm:p-5 flex flex-col items-center justify-center gap-2 transition shadow-lg cursor-pointer disabled:opacity-60"
               >
-                <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/30 group-hover:scale-110 transition">
-                  <Gift className="h-8 w-8" />
-                </div>
-                <span className="font-display text-xs sm:text-sm font-extrabold text-amber-700 dark:text-amber-300">
+                <TreasureChestSvg className="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_6px_14px_rgba(251,191,36,0.4)] group-hover:scale-110 transition" />
+                <span className="font-display text-xs sm:text-sm font-extrabold text-amber-600 dark:text-amber-300">
                   Rương {idx + 1}
                 </span>
               </button>
@@ -346,14 +364,8 @@ export function TreasureGame({ room, quiz, me, players, sessionToken }: Treasure
                 : "border-emerald-500/40 bg-emerald-500/10"
           }`}
         >
-          <div className="h-16 w-16 mx-auto rounded-3xl bg-white/90 dark:bg-white/10 flex items-center justify-center shadow-md">
-            {rewardBanner.tone === "steal" ? (
-              <Zap className="h-8 w-8 text-rose-500" />
-            ) : rewardBanner.tone === "double" ? (
-              <Sparkles className="h-8 w-8 text-amber-500" />
-            ) : (
-              <Gem className="h-8 w-8 text-emerald-500" />
-            )}
+          <div className="mx-auto w-fit animate-float">
+            <TreasureChestSvg open className="w-24 h-24 drop-shadow-[0_8px_18px_rgba(250,204,21,0.45)]" />
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-2xl font-extrabold text-slate-950 dark:text-white">

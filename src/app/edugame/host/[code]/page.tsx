@@ -11,7 +11,9 @@ import {
   Copy,
   Pause,
   Play,
+  Rocket,
   Square,
+  Swords,
   Trophy,
   UserX,
   Users,
@@ -19,8 +21,9 @@ import {
   Zap,
 } from "lucide-react";
 import { backend, getHostToken } from "@/lib/edugame/backend";
-import { LiveEvent, Room, RoomPlayer } from "@/lib/edugame/types";
+import { GAME_MODES, LiveEvent, Room, RoomPlayer, getPlayerTeam } from "@/lib/edugame/types";
 import { sound } from "@/lib/edugame/sound";
+import { SpaceshipSvg, TugChibiSvg } from "@/components/edugame/GameSprites";
 
 function formatClock(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -332,68 +335,243 @@ function HostRoomInner() {
       {/* PLAYING / PAUSED / ENDED PROJECTOR LEADERBOARD */}
       {room.status !== "lobby" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Live Leaderboard (Big font for classroom projector) */}
-          <div className="lg:col-span-8 rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0B1120]/95 p-6 space-y-4 shadow-lg">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl font-extrabold text-slate-950 dark:text-white flex items-center gap-2.5">
-                <Trophy className="h-6 w-6 text-amber-400" />
-                {room.status === "ended" ? "Bảng Xếp Hạng Chung Cuộc" : "Bảng Xếp Hạng Trực Tiếp"}
-              </h2>
-              {room.status === "paused" && (
-                <span className="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
-                  ĐANG TẠM DỪNG
-                </span>
-              )}
-            </div>
+          {/* Main Projector Arena */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Special Live Arena for Tug-of-War */}
+            {room.mode === "tugofwar" && (() => {
+              const bluePlayers = activePlayers.filter((p) => getPlayerTeam(p, players) === "blue");
+              const redPlayers = activePlayers.filter((p) => getPlayerTeam(p, players) === "red");
+              const blueTotal = bluePlayers.reduce((s, p) => s + p.score, 0);
+              const redTotal = redPlayers.reduce((s, p) => s + p.score, 0);
+              const diff = Math.max(-600, Math.min(600, redTotal - blueTotal));
+              const flagPct = 50 + (diff / 600) * 38;
+              return (
+                <div className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0B1120]/95 p-6 space-y-5 shadow-lg">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-2xl font-extrabold flex items-center gap-2">
+                      <Swords className="h-6 w-6 text-amber-400" />
+                      Đấu Trường Kéo Co Đồng Đội
+                    </h2>
+                    <span className="text-xs font-bold text-slate-500">
+                      {blueTotal > redTotal
+                        ? "🔵 Đội Xanh đang dẫn trước!"
+                        : redTotal > blueTotal
+                          ? "🔴 Đội Đỏ đang dẫn trước!"
+                          : "⚖️ Hai đội đang cân bằng!"}
+                    </span>
+                  </div>
 
-            {activePlayers.length === 0 ? (
-              <p className="py-12 text-center text-sm text-slate-500">Chưa có học sinh nào trong phòng.</p>
-            ) : (
-              <div className="space-y-2.5">
-                {activePlayers.slice(0, 15).map((p, idx) => {
-                  const medalClass =
-                    idx === 0
-                      ? "bg-amber-400 text-slate-950"
-                      : idx === 1
-                        ? "bg-slate-300 text-slate-950"
-                        : idx === 2
-                          ? "bg-orange-400 text-slate-950"
-                          : "bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300";
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="rounded-2xl bg-sky-500/15 border border-sky-500/35 p-4 text-center">
+                      <div className="text-xs font-bold uppercase text-sky-600 dark:text-sky-300">
+                        🔵 Đội Xanh ({bluePlayers.length} HS)
+                      </div>
+                      <div className="font-mono text-4xl font-black text-sky-600 dark:text-sky-400 mt-1">
+                        {blueTotal.toLocaleString("vi-VN")}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-rose-500/15 border border-rose-500/35 p-4 text-center">
+                      <div className="text-xs font-bold uppercase text-rose-600 dark:text-rose-300">
+                        🔴 Đội Đỏ ({redPlayers.length} HS)
+                      </div>
+                      <div className="font-mono text-4xl font-black text-rose-600 dark:text-rose-400 mt-1">
+                        {redTotal.toLocaleString("vi-VN")}
+                      </div>
+                    </div>
+                  </div>
 
-                  return (
+                  {/* Giant Animated Chibi Tug Rope */}
+                  <div className="relative h-20 rounded-2xl bg-slate-900 border border-white/15 flex items-center justify-between px-4 overflow-hidden">
+                    <div className="absolute inset-y-0 left-0 w-1/2 bg-sky-500/20 border-r-2 border-dashed border-white/40" />
+                    <div className="absolute inset-y-0 right-0 w-1/2 bg-rose-500/20" />
+                    <div className="absolute inset-x-14 h-3 rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500" />
+                    <div className="relative z-10 flex items-center -space-x-2">
+                      <TugChibiSvg team="blue" className="w-14 h-14" />
+                      <TugChibiSvg team="blue" className="w-14 h-14 hidden sm:block" />
+                    </div>
                     <div
-                      key={p.id}
-                      className={`rounded-2xl border px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 transition-all ${
-                        idx === 0
-                          ? "border-amber-400/50 bg-amber-500/10"
-                          : "border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04]"
-                      }`}
+                      className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-11 w-11 rounded-full bg-amber-400 border-4 border-white shadow-lg flex items-center justify-center text-sm font-black text-slate-950 transition-all duration-500 z-20"
+                      style={{ left: `${flagPct}%` }}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <span
-                          className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-full flex items-center justify-center font-mono text-base sm:text-lg font-black ${medalClass}`}
-                        >
-                          {idx + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="font-display text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white truncate">
-                            {p.name}
-                          </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">
-                            {p.className ? `Lớp ${p.className} · ` : ""}
-                            Đúng {p.correctCount} / Sai {p.wrongCount}
+                      VS
+                    </div>
+                    <div className="relative z-10 flex items-center -space-x-2">
+                      <TugChibiSvg team="red" className="w-14 h-14 hidden sm:block" />
+                      <TugChibiSvg team="red" className="w-14 h-14" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Special Live Track for Space Race / Mountain / Balloon */}
+            {(room.mode === "race" || room.mode === "mountain" || room.mode === "balloon") && (
+              <div className="rounded-3xl border border-sky-500/30 bg-[#070D1D] p-6 space-y-4 shadow-lg text-white">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-2xl font-extrabold flex items-center gap-2">
+                    <Rocket className="h-6 w-6 text-sky-400" />
+                    {room.mode === "mountain"
+                      ? "Đường Leo Núi Đỉnh Tri Thức (1.000m)"
+                      : room.mode === "balloon"
+                        ? "Lễ Hội Khinh Khí Cầu Bay Cao (1.000m)"
+                        : "Đường Đua Phi Thuyền Trực Tiếp (Đích 1.000m)"}
+                  </h2>
+                </div>
+                <div className="space-y-3">
+                  {activePlayers.slice(0, 8).map((p, idx) => {
+                    const pct = Math.min(100, Math.round((p.score / 1000) * 100));
+                    return (
+                      <div key={p.id} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span>
+                            #{idx + 1} {p.name} {p.className ? `(${p.className})` : ""}
+                          </span>
+                          <span className="font-mono text-amber-300">{p.score}m</span>
+                        </div>
+                        <div className="relative h-11 rounded-full bg-slate-900 border border-white/15 overflow-hidden flex items-center px-2">
+                          <div
+                            className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                              room.mode === "mountain"
+                                ? "bg-gradient-to-r from-emerald-500/50 to-amber-400/60"
+                                : room.mode === "balloon"
+                                  ? "bg-gradient-to-r from-sky-400/50 via-pink-400/50 to-amber-300/60"
+                                  : "bg-gradient-to-r from-sky-500/40 to-emerald-400/60"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                          <div
+                            className="relative z-10 transition-all duration-500"
+                            style={{ marginLeft: `calc(${Math.min(pct, 86)}%)` }}
+                          >
+                            {room.mode === "race" ? (
+                              <SpaceshipSvg
+                                accent={idx === 0 ? "#FACC15" : idx === 1 ? "#38BDF8" : "#34D399"}
+                                className="w-12 h-8"
+                              />
+                            ) : (
+                              <span className="inline-flex h-8 w-8 rounded-full bg-white text-slate-950 font-mono text-xs font-black items-center justify-center shadow">
+                                {idx + 1}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
-
-                      <div className="font-mono text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400 shrink-0">
-                        {p.score.toLocaleString("vi-VN")}
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             )}
+
+            {/* Special Live River Regatta for Dragon Boat 2 Teams */}
+            {room.mode === "dragonboat" && (() => {
+              const bluePlayers = activePlayers.filter((p) => getPlayerTeam(p, players) === "blue");
+              const goldPlayers = activePlayers.filter((p) => getPlayerTeam(p, players) === "red");
+              const blueTotal = bluePlayers.reduce((s, p) => s + p.score, 0);
+              const goldTotal = goldPlayers.reduce((s, p) => s + p.score, 0);
+              const bluePct = Math.min(100, Math.round((blueTotal / 1000) * 100));
+              const goldPct = Math.min(100, Math.round((goldTotal / 1000) * 100));
+              return (
+                <div className="rounded-3xl border border-cyan-500/35 bg-[#06182C] p-6 space-y-4 shadow-lg text-white">
+                  <h2 className="font-display text-2xl font-extrabold">
+                    Đua Thuyền Rồng Trực Tiếp (Đội Xanh vs Đội Vàng)
+                  </h2>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-sm font-bold text-sky-300">
+                        <span>Đội Thuyền Xanh ({bluePlayers.length} HS)</span>
+                        <span className="font-mono">{blueTotal}m</span>
+                      </div>
+                      <div className="h-8 rounded-full bg-slate-900 border border-white/15 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-500"
+                          style={{ width: `${Math.max(5, bluePct)}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-sm font-bold text-amber-300">
+                        <span>Đội Thuyền Vàng ({goldPlayers.length} HS)</span>
+                        <span className="font-mono">{goldTotal}m</span>
+                      </div>
+                      <div className="h-8 rounded-full bg-slate-900 border border-white/15 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-amber-300 to-orange-500 transition-all duration-500"
+                          style={{ width: `${Math.max(5, goldPct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Live Leaderboard (Big font for classroom projector) */}
+            <div className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0B1120]/95 p-6 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-2xl font-extrabold text-slate-950 dark:text-white flex items-center gap-2.5">
+                  <Trophy className="h-6 w-6 text-amber-400" />
+                  {room.status === "ended"
+                    ? "Bảng Xếp Hạng Chung Cuộc"
+                    : `Bảng Xếp Hạng · ${(GAME_MODES[room.mode] ?? GAME_MODES.treasure).name}`}
+                </h2>
+                {room.status === "paused" && (
+                  <span className="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
+                    ĐANG TẠM DỪNG
+                  </span>
+                )}
+              </div>
+
+              {activePlayers.length === 0 ? (
+                <p className="py-12 text-center text-sm text-slate-500">Chưa có học sinh nào trong phòng.</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {activePlayers.slice(0, 15).map((p, idx) => {
+                    const medalClass =
+                      idx === 0
+                        ? "bg-amber-400 text-slate-950"
+                        : idx === 1
+                          ? "bg-slate-300 text-slate-950"
+                          : idx === 2
+                            ? "bg-orange-400 text-slate-950"
+                            : "bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300";
+                    const unit = (GAME_MODES[room.mode] ?? GAME_MODES.treasure).unit;
+
+                    return (
+                      <div
+                        key={p.id}
+                        className={`rounded-2xl border px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 transition-all ${
+                          idx === 0
+                            ? "border-amber-400/50 bg-amber-500/10"
+                            : "border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span
+                            className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-full flex items-center justify-center font-mono text-base sm:text-lg font-black ${medalClass}`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-display text-lg sm:text-xl font-extrabold text-slate-950 dark:text-white truncate">
+                              {p.name}
+                            </div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
+                              {p.className ? `Lớp ${p.className} · ` : ""}
+                              Đúng {p.correctCount} / Sai {p.wrongCount}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="font-mono text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400 shrink-0">
+                          {p.score.toLocaleString("vi-VN")}{" "}
+                          <span className="text-sm font-sans font-bold opacity-75">{unit}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Live "Lật Kèo" Event Ticker */}

@@ -16,7 +16,7 @@ import {
 import { backend } from "@/lib/edugame/backend";
 import { exportReportXlsx } from "@/lib/edugame/excel";
 import { sound } from "@/lib/edugame/sound";
-import { AnswerLog, Quiz, Room, RoomPlayer } from "@/lib/edugame/types";
+import { AnswerLog, GAME_MODES, Quiz, Room, RoomPlayer } from "@/lib/edugame/types";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -146,7 +146,7 @@ function ReportInner() {
                 MÃ {room.code}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {room.mode === "treasure" ? "Đào Kho Báu" : "Thủ Thành Tri Thức"} ·{" "}
+                {(GAME_MODES[room.mode] ?? GAME_MODES.treasure).name} ·{" "}
                 {room.sessionType === "live" ? "Trực tiếp tại lớp" : "Bài tập về nhà"}
               </span>
             </div>

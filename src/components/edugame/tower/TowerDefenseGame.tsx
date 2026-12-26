@@ -20,6 +20,7 @@ import {
 import { backend } from "@/lib/edugame/backend";
 import { sound } from "@/lib/edugame/sound";
 import { Quiz, Room, RoomPlayer, generateId } from "@/lib/edugame/types";
+import { MonsterSpriteGroup, TowerSpriteGroup } from "@/components/edugame/GameSprites";
 
 interface TowerDefenseGameProps {
   room: Room;
@@ -503,6 +504,25 @@ export function TowerDefenseGame({ room, quiz, me, sessionToken }: TowerDefenseG
 
   return (
     <div className="space-y-4">
+      {/* Themed 2D Chibi Banner */}
+      <div className="relative overflow-hidden rounded-3xl border border-sky-400/35 bg-[#070E24] shadow-lg">
+        <img
+          src="/edugame/tower-vs-bug.jpg"
+          alt="Tháp Tri Thức vs Quái Vật Bug"
+          className="w-full h-32 sm:h-40 object-cover object-center opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050A18]/90 via-[#050A18]/45 to-transparent flex items-center px-5 sm:px-6">
+          <div className="space-y-1 max-w-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-400/40">
+              Thủ Thành Tri Thức · 5 Đợt Quái
+            </span>
+            <p className="text-xs sm:text-sm font-semibold text-white/95">
+              Trả lời đúng nhận vàng xây tháp Chibi chặn đàn Virus Bug xâm lược!
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* HUD Bar */}
       <div className="grid grid-cols-4 gap-2">
         <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-center">
@@ -623,7 +643,6 @@ export function TowerDefenseGame({ room, quiz, me, sessionToken }: TowerDefenseG
           {TOWER_SLOTS.map((slot) => {
             const placed = towers.find((t) => t.slotId === slot.id);
             const isSel = selectedSlot === slot.id;
-            const cfg = placed ? TOWER_CONFIGS[placed.kind] : null;
             return (
               <g
                 key={slot.id}
@@ -639,55 +658,42 @@ export function TowerDefenseGame({ room, quiz, me, sessionToken }: TowerDefenseG
                     cy={slot.y}
                     r={placed ? TOWER_CONFIGS[placed.kind].range : 130}
                     fill="#38bdf8"
-                    fillOpacity="0.08"
+                    fillOpacity="0.1"
                     stroke="#38bdf8"
-                    strokeOpacity="0.35"
+                    strokeOpacity="0.45"
                     strokeDasharray="4 4"
                   />
                 )}
-                <circle
-                  cx={slot.x}
-                  cy={slot.y}
-                  r="19"
-                  fill={placed ? cfg!.color : "#0f172a"}
-                  fillOpacity={placed ? 0.22 : 0.9}
-                  stroke={isSel ? "#ffffff" : placed ? cfg!.color : "#475569"}
-                  strokeWidth={isSel ? 2.5 : 2}
-                />
                 {placed ? (
+                  <TowerSpriteGroup
+                    x={slot.x}
+                    y={slot.y}
+                    kind={placed.kind}
+                    level={placed.level}
+                  />
+                ) : (
                   <>
+                    <circle
+                      cx={slot.x}
+                      cy={slot.y}
+                      r="18"
+                      fill="#0f172a"
+                      fillOpacity="0.92"
+                      stroke={isSel ? "#ffffff" : "#38bdf8"}
+                      strokeWidth={isSel ? 2.5 : 2}
+                      strokeDasharray={isSel ? undefined : "4 3"}
+                    />
                     <text
                       x={slot.x}
-                      y={slot.y + 4}
+                      y={slot.y + 6}
                       textAnchor="middle"
-                      fill="#ffffff"
-                      fontSize="11"
+                      fill="#38bdf8"
+                      fontSize="18"
                       fontWeight="800"
                     >
-                      {placed.kind === "laser" ? "⚡" : placed.kind === "ice" ? "❄️" : "💥"}
-                    </text>
-                    <text
-                      x={slot.x}
-                      y={slot.y + 30}
-                      textAnchor="middle"
-                      fill={cfg!.color}
-                      fontSize="10"
-                      fontWeight="700"
-                    >
-                      Lv.{placed.level}
+                      +
                     </text>
                   </>
-                ) : (
-                  <text
-                    x={slot.x}
-                    y={slot.y + 5}
-                    textAnchor="middle"
-                    fill="#38bdf8"
-                    fontSize="16"
-                    fontWeight="800"
-                  >
-                    +
-                  </text>
                 )}
               </g>
             );
@@ -695,44 +701,40 @@ export function TowerDefenseGame({ room, quiz, me, sessionToken }: TowerDefenseG
 
           {/* Laser / Cannon Beams */}
           {beams.map((b) => (
-            <line
-              key={b.id}
-              x1={b.x1}
-              y1={b.y1}
-              x2={b.x2}
-              y2={b.y2}
-              stroke={b.color}
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
+            <g key={b.id}>
+              <line
+                x1={b.x1}
+                y1={b.y1 - 12}
+                x2={b.x2}
+                y2={b.y2}
+                stroke={b.color}
+                strokeOpacity="0.35"
+                strokeWidth="7"
+                strokeLinecap="round"
+              />
+              <line
+                x1={b.x1}
+                y1={b.y1 - 12}
+                x2={b.x2}
+                y2={b.y2}
+                stroke="#ffffff"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </g>
           ))}
 
-          {/* Monsters */}
-          {monsters.map((m) => {
-            const pct = Math.max(0, m.hp / m.maxHp);
-            const r = m.isBoss ? 15 : 10;
-            return (
-              <g key={m.id}>
-                <circle
-                  cx={m.x}
-                  cy={m.y}
-                  r={r}
-                  fill={m.isBoss ? "#a855f7" : "#f43f5e"}
-                  stroke="#ffffff"
-                  strokeWidth="1.5"
-                />
-                <rect x={m.x - 14} y={m.y - r - 8} width="28" height="4" rx="2" fill="#1e293b" />
-                <rect
-                  x={m.x - 14}
-                  y={m.y - r - 8}
-                  width={Math.round(28 * pct)}
-                  height="4"
-                  rx="2"
-                  fill={pct > 0.5 ? "#34d399" : "#fbbf24"}
-                />
-              </g>
-            );
-          })}
+          {/* Chibi Virus Bug Monsters */}
+          {monsters.map((m) => (
+            <MonsterSpriteGroup
+              key={m.id}
+              x={m.x}
+              y={m.y}
+              hpPct={Math.max(0, m.hp / m.maxHp)}
+              isBoss={m.isBoss}
+              isSlowed={Date.now() < m.slowUntil}
+            />
+          ))}
         </svg>
 
         {/* Build / Upgrade Bar when a slot is selected */}

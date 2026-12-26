@@ -299,6 +299,33 @@ export const supabaseAdapter: GameBackend = {
     return { player, targetPlayer, pointsDelta: parsed.pointsDelta, event };
   },
 
+  async awardPoints({ code, playerId, sessionToken, delta, eventType, message }) {
+    const sb = getClient();
+    const clean = code.trim().toUpperCase();
+    const safeDelta = Math.max(0, Math.min(Math.round(delta), 600));
+    const { data, error } = await sb.rpc("award_game_points", {
+      p_code: clean,
+      p_player_id: playerId,
+      p_session_token: sessionToken,
+      p_delta: safeDelta,
+    });
+    if (error || !data) throw new Error(error?.message || "Không thể cộng điểm.");
+    const player = mapPlayer(data as Record<string, unknown>);
+    const event: LiveEvent = {
+      id: generateId("ev"),
+      roomCode: clean,
+      type: eventType,
+      actorName: player.name,
+      actorClass: player.className,
+      pointsDelta: safeDelta,
+      message,
+      timestamp: new Date().toISOString(),
+    };
+    await broadcastToRoom(clean, "players_refresh", {});
+    await broadcastToRoom(clean, "live_event", event as unknown as Record<string, unknown>);
+    return { player, event };
+  },
+
   async submitHomeworkFinish({ code, playerId, sessionToken, score }) {
     const sb = getClient();
     const clean = code.trim().toUpperCase();

@@ -67,6 +67,17 @@ export interface GameBackend {
     pointsDelta: number;
     event: LiveEvent;
   }>;
+  awardPoints(input: {
+    code: string;
+    playerId: string;
+    sessionToken: string;
+    delta: number;
+    eventType: LiveEvent["type"];
+    message: string;
+  }): Promise<{
+    player: RoomPlayer;
+    event: LiveEvent;
+  }>;
   submitHomeworkFinish(input: {
     code: string;
     playerId: string;

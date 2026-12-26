@@ -68,6 +68,35 @@
   animation: shakeX 0.32s ease-in-out both;
 }
 
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes wiggleChest {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg) scale(1.03); }
+  75% { transform: rotate(3deg) scale(1.03); }
+}
+
+@keyframes flamePulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(1.3); opacity: 1; }
+}
+
+.animate-float {
+  animation: floatY 2.4s ease-in-out infinite;
+}
+
+.animate-wiggle:hover {
+  animation: wiggleChest 0.45s ease-in-out infinite;
+}
+
+.animate-flame {
+  transform-origin: right center;
+  animation: flamePulse 0.25s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

@@ -5,9 +5,23 @@ import { useParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Loader2, PauseCircle, Trophy, Wifi } from "lucide-react";
 import { backend, getStudentSessionToken } from "@/lib/edugame/backend";
-import { Quiz, Room, RoomPlayer } from "@/lib/edugame/types";
+import { GAME_MODES, Quiz, Room, RoomPlayer } from "@/lib/edugame/types";
 import { TreasureGame } from "@/components/edugame/treasure/TreasureGame";
 import { TowerDefenseGame } from "@/components/edugame/tower/TowerDefenseGame";
+import { SpaceRaceGame } from "@/components/edugame/race/SpaceRaceGame";
+import { TugOfWarGame } from "@/components/edugame/tugofwar/TugOfWarGame";
+import { MillionaireGame } from "@/components/edugame/millionaire/MillionaireGame";
+import { FishingGame } from "@/components/edugame/fishing/FishingGame";
+import { FarmGame } from "@/components/edugame/farm/FarmGame";
+import { MountainGame } from "@/components/edugame/mountain/MountainGame";
+import { ChefGame } from "@/components/edugame/chef/ChefGame";
+import { BalloonGame } from "@/components/edugame/balloon/BalloonGame";
+import { StackerGame } from "@/components/edugame/stacker/StackerGame";
+import { StarCatcherGame } from "@/components/edugame/starcatcher/StarCatcherGame";
+import { MysteryPictureGame } from "@/components/edugame/puzzle/MysteryPictureGame";
+import { DragonBoatGame } from "@/components/edugame/dragonboat/DragonBoatGame";
+import { BalloonPopGame } from "@/components/edugame/balloonpop/BalloonPopGame";
+import { MagicLibraryGame } from "@/components/edugame/library/MagicLibraryGame";
 
 function StudentPlayInner() {
   const params = useParams<{ code: string }>();
@@ -110,6 +124,8 @@ function StudentPlayInner() {
     );
   }
 
+  const modeMeta = GAME_MODES[room.mode] ?? GAME_MODES.treasure;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-5">
       {/* Compact Student Status Bar */}
@@ -118,11 +134,13 @@ function StudentPlayInner() {
           <div className="font-bold text-sm text-slate-950 dark:text-white truncate">
             {me.name} {me.className ? `· ${me.className}` : ""}
           </div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
             <Wifi
               className={`h-3 w-3 ${connState === "connected" ? "text-emerald-500" : "text-amber-500"}`}
             />
-            Phòng <span className="font-mono font-bold">{room.code}</span>
+            <span>{modeMeta.name}</span>
+            <span>·</span>
+            <span className="font-mono font-bold">{room.code}</span>
             {room.sessionType === "live" && rank > 0 && <span>· Hạng #{rank}</span>}
           </div>
         </div>
@@ -130,7 +148,7 @@ function StudentPlayInner() {
           <div className="font-mono text-xl font-black text-sky-600 dark:text-sky-400">
             {me.score.toLocaleString("vi-VN")}
           </div>
-          <div className="text-[10px] font-semibold uppercase text-slate-400">Điểm</div>
+          <div className="text-[10px] font-semibold uppercase text-slate-400">{modeMeta.unit}</div>
         </div>
       </div>
 
@@ -144,7 +162,8 @@ function StudentPlayInner() {
             Bạn đã vào sảnh chờ!
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Hãy nhìn tên mình trên màn hình máy chiếu và chờ giáo viên bấm <strong>Bắt đầu</strong>.
+            Chế độ: <strong>{modeMeta.name}</strong>. Hãy nhìn tên mình trên máy chiếu và chờ giáo
+            viên bấm <strong>Bắt đầu</strong>.
           </p>
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-4 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
             Đã sẵn sàng · {room.quizTitle}
@@ -172,8 +191,11 @@ function StudentPlayInner() {
               Trận đấu đã kết thúc!
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Bạn đạt <strong>Hạng #{rank}</strong> với <strong>{me.score} điểm</strong> (
-              {me.correctCount} đúng / {me.wrongCount} sai).
+              Bạn đạt <strong>Hạng #{rank}</strong> với{" "}
+              <strong>
+                {me.score.toLocaleString("vi-VN")} {modeMeta.unit}
+              </strong>{" "}
+              ({me.correctCount} đúng / {me.wrongCount} sai).
             </p>
           </div>
           <Link
@@ -185,24 +207,59 @@ function StudentPlayInner() {
         </div>
       )}
 
-      {/* ACTIVE GAME */}
-      {room.status === "playing" &&
-        (room.mode === "tower" ? (
-          <TowerDefenseGame
-            room={room}
-            quiz={quiz}
-            me={me}
-            sessionToken={sessionToken}
-          />
-        ) : (
-          <TreasureGame
-            room={room}
-            quiz={quiz}
-            me={me}
-            players={players}
-            sessionToken={sessionToken}
-          />
-        ))}
+      {/* ACTIVE GAME DISPATCHER (ALL 16 MODES) */}
+      {room.status === "playing" && (
+        <>
+          {room.mode === "treasure" && (
+            <TreasureGame room={room} quiz={quiz} me={me} players={players} sessionToken={sessionToken} />
+          )}
+          {room.mode === "tower" && (
+            <TowerDefenseGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "race" && (
+            <SpaceRaceGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "tugofwar" && (
+            <TugOfWarGame room={room} quiz={quiz} me={me} players={players} sessionToken={sessionToken} />
+          )}
+          {room.mode === "millionaire" && (
+            <MillionaireGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "fishing" && (
+            <FishingGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "farm" && (
+            <FarmGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "mountain" && (
+            <MountainGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "chef" && (
+            <ChefGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "balloon" && (
+            <BalloonGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "stacker" && (
+            <StackerGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "starcatcher" && (
+            <StarCatcherGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "puzzle" && (
+            <MysteryPictureGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "dragonboat" && (
+            <DragonBoatGame room={room} quiz={quiz} me={me} players={players} sessionToken={sessionToken} />
+          )}
+          {room.mode === "balloonpop" && (
+            <BalloonPopGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+          {room.mode === "library" && (
+            <MagicLibraryGame room={room} quiz={quiz} me={me} sessionToken={sessionToken} />
+          )}
+        </>
+      )}
     </div>
   );
 }

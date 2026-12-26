@@ -22,7 +22,11 @@ create table if not exists public.rooms (
   code varchar(6) not null unique,
   quiz_id text not null references public.quizzes(id) on delete cascade,
   quiz_title text not null,
-  mode text not null check (mode in ('treasure', 'tower')),
+  mode text not null check (mode in (
+    'treasure', 'tower', 'race', 'tugofwar', 'millionaire', 'fishing',
+    'farm', 'mountain', 'chef', 'balloon', 'stacker', 'starcatcher',
+    'puzzle', 'dragonboat', 'balloonpop', 'library'
+  )),
   session_type text not null check (session_type in ('live', 'homework')),
   status text not null default 'lobby' check (status in ('lobby', 'playing', 'paused', 'ended')),
   duration_sec int not null default 300,
@@ -355,6 +359,36 @@ begin
     'player', to_jsonb(v_player),
     'targetPlayer', case when v_target.id is not null then to_jsonb(v_target) else null end
   );
+end;
+$$;
+
+-- Cộng điểm tổng quát cho các chế độ (Đua Phi Thuyền, Kéo Co, Câu Cá — giới hạn 0..600/lượt)
+create or replace function public.award_game_points(
+  p_code text,
+  p_player_id text,
+  p_session_token text,
+  p_delta int
+)
+returns public.room_players
+language plpgsql
+security definer
+as $$
+declare
+  v_room public.rooms;
+  v_player public.room_players;
+  v_safe int;
+begin
+  select * into v_room from public.rooms where code = upper(trim(p_code));
+  if not found then raise exception 'Phòng không tồn tại.'; end if;
+
+  v_safe := greatest(0, least(p_delta, 600));
+  update public.room_players
+  set score = score + v_safe, updated_at = now()
+  where id = p_player_id and room_id = v_room.id and session_token = p_session_token and not is_kicked
+  returning * into v_player;
+
+  if not found then raise exception 'Phiên học sinh không hợp lệ.'; end if;
+  return v_player;
 end;
 $$;
 

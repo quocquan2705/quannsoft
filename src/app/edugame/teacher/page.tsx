@@ -20,7 +20,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { Quiz, Room } from "@/lib/edugame/types";
+import { GAME_MODES, GameMode, HOMEWORK_GAME_MODES, LIVE_GAME_MODES, Quiz, Room } from "@/lib/edugame/types";
 import { deleteLocalQuiz, loadLocalQuizzes } from "@/lib/edugame/quiz-storage";
 import { downloadQuizTemplateXlsx, exportQuizJson } from "@/lib/edugame/excel";
 import { backend, saveHostToken } from "@/lib/edugame/backend";
@@ -34,10 +34,13 @@ export default function TeacherPage() {
 
   // Live room modal
   const [liveQuiz, setLiveQuiz] = useState<Quiz | null>(null);
+  const [liveMode, setLiveMode] = useState<GameMode>("treasure");
   const [durationMin, setDurationMin] = useState<number>(5);
   const [creating, setCreating] = useState(false);
 
-  // Homework share modal
+  // Homework picker & share modal
+  const [hwQuiz, setHwQuiz] = useState<Quiz | null>(null);
+  const [hwMode, setHwMode] = useState<GameMode>("tower");
   const [hwRoom, setHwRoom] = useState<Room | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -59,7 +62,7 @@ export default function TeacherPage() {
     try {
       const room = await backend.createRoom({
         quiz: liveQuiz,
-        mode: "treasure",
+        mode: liveMode,
         sessionType: "live",
         durationSec: durationMin * 60,
       });
@@ -74,7 +77,7 @@ export default function TeacherPage() {
     }
   };
 
-  const handleCreateHomework = async (quiz: Quiz, mode: "tower" | "treasure") => {
+  const handleCreateHomework = async (quiz: Quiz, mode: GameMode) => {
     setCreating(true);
     try {
       const room = await backend.createRoom({
@@ -85,6 +88,7 @@ export default function TeacherPage() {
       });
       if (room.hostToken) saveHostToken(room.code, room.hostToken);
       sound.correct();
+      setHwQuiz(null);
       setHwRoom(room);
       setRecentRooms((prev) => [room, ...prev]);
     } catch (err) {
@@ -222,22 +226,27 @@ export default function TeacherPage() {
                 disabled={creating}
                 onClick={() => {
                   sound.click();
+                  setLiveMode("treasure");
                   setLiveQuiz(quiz);
                 }}
                 className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-600/25 hover:brightness-110 transition cursor-pointer disabled:opacity-60"
               >
                 <Radio className="h-3.5 w-3.5" />
-                Mở phòng Live (Đào Kho Báu)
+                Mở phòng Live ({LIVE_GAME_MODES.length} trò)
               </button>
 
               <button
                 type="button"
                 disabled={creating}
-                onClick={() => handleCreateHomework(quiz, "tower")}
+                onClick={() => {
+                  sound.click();
+                  setHwMode("tower");
+                  setHwQuiz(quiz);
+                }}
                 className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-600/25 hover:brightness-110 transition cursor-pointer disabled:opacity-60"
               >
                 <Castle className="h-3.5 w-3.5" />
-                Giao bài (Thủ Thành)
+                Giao bài về nhà ({HOMEWORK_GAME_MODES.length} trò)
               </button>
             </div>
           </article>
@@ -299,7 +308,7 @@ export default function TeacherPage() {
                     {room.quizTitle}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {room.mode === "treasure" ? "Đào Kho Báu" : "Thủ Thành Tri Thức"} ·{" "}
+                    {(GAME_MODES[room.mode] ?? GAME_MODES.treasure).name} ·{" "}
                     {room.status === "lobby"
                       ? "Đang ở sảnh chờ"
                       : room.status === "playing"
@@ -344,11 +353,11 @@ export default function TeacherPage() {
       {/* Modal: Configure Live Room */}
       {liveQuiz && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0B1120] p-6 space-y-5 shadow-2xl animate-pop">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0B1120] p-6 space-y-5 shadow-2xl animate-pop">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-extrabold text-slate-950 dark:text-white">
-                  Mở phòng Multiplayer Realtime
+                  Mở phòng Multiplayer Realtime ({LIVE_GAME_MODES.length} trò chơi)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
                   {liveQuiz.title} ({liveQuiz.questions.length} câu)
@@ -365,7 +374,40 @@ export default function TeacherPage() {
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Thời lượng trận đấu Đào Kho Báu:
+                Chọn chế độ trò chơi Realtime tại lớp:
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {LIVE_GAME_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      setLiveMode(m.id);
+                    }}
+                    className={`overflow-hidden rounded-2xl text-left border transition cursor-pointer ${
+                      liveMode === m.id
+                        ? "border-sky-500 ring-2 ring-sky-500/30 bg-sky-500/15 text-sky-900 dark:text-sky-100"
+                        : "border-slate-200 dark:border-white/15 hover:border-sky-400/50"
+                    }`}
+                  >
+                    <img src={m.art} alt={m.name} className="w-full h-16 object-cover" />
+                    <div className="p-2.5">
+                      <div className="text-xs font-extrabold truncate">
+                        {m.order}. {m.name}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                        {m.badge}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Thời lượng trận đấu:
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[3, 5, 7, 10].map((min) => (
@@ -410,6 +452,78 @@ export default function TeacherPage() {
         </div>
       )}
 
+      {/* Modal: Pick Homework Game Mode */}
+      {hwQuiz && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0B1120] p-6 space-y-5 shadow-2xl animate-pop">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-extrabold text-slate-950 dark:text-white">
+                  Giao bài về nhà ({HOMEWORK_GAME_MODES.length} trò chơi cá nhân)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                  {hwQuiz.title} ({hwQuiz.questions.length} câu)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHwQuiz(null)}
+                className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {HOMEWORK_GAME_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    sound.click();
+                    setHwMode(m.id);
+                  }}
+                  className={`overflow-hidden rounded-2xl text-left border transition cursor-pointer ${
+                    hwMode === m.id
+                      ? "border-emerald-500 ring-2 ring-emerald-500/30 bg-emerald-500/15 text-emerald-900 dark:text-emerald-100"
+                      : "border-slate-200 dark:border-white/15 hover:border-emerald-400/50"
+                  }`}
+                >
+                  <img src={m.art} alt={m.name} className="w-full h-16 object-cover" />
+                  <div className="p-2.5">
+                    <div className="text-xs font-extrabold truncate">
+                      {m.order}. {m.name}
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                      {m.badge}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setHwQuiz(null)}
+                className="rounded-full border border-slate-200 dark:border-white/15 px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={creating}
+                onClick={() => handleCreateHomework(hwQuiz, hwMode)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-md cursor-pointer disabled:opacity-60"
+              >
+                <Castle className="h-3.5 w-3.5" />
+                {creating ? "Đang tạo link..." : "Sinh Link & Mã QR giao bài"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal: Share Homework Link + QR */}
       {hwRoom && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -420,7 +534,8 @@ export default function TeacherPage() {
                   Link giao bài về nhà
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Thủ Thành Tri Thức · Mã bài: <span className="font-mono font-bold">{hwRoom.code}</span>
+                  {(GAME_MODES[hwRoom.mode] ?? GAME_MODES.tower).name} · Mã bài:{" "}
+                  <span className="font-mono font-bold">{hwRoom.code}</span>
                 </p>
               </div>
               <button
