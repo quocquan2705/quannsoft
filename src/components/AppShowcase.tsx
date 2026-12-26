@@ -15,32 +15,32 @@ import {
 import type { AppCategory, AppItem } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/config/site";
 
-function AppIcon({ slug }: { slug: string }) {
+function AppMark({ slug }: { slug: string }) {
   const base =
-    "flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-sm";
+    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-white";
   if (slug === "classt") {
     return (
-      <span className={`${base} bg-gradient-to-br from-blue-600 to-pink-500`}>
+      <span className={`${base} border-blue-600/20 bg-blue-600`}>
         <Monitor className="h-5 w-5" />
       </span>
     );
   }
   if (slug === "boctham") {
     return (
-      <span className={`${base} bg-gradient-to-br from-amber-500 to-orange-600`}>
+      <span className={`${base} border-amber-600/20 bg-amber-600`}>
         <Trophy className="h-5 w-5" />
       </span>
     );
   }
   if (slug === "converter-studio-pro") {
     return (
-      <span className={`${base} bg-gradient-to-br from-indigo-600 to-violet-600`}>
+      <span className={`${base} border-teal-700/20 bg-teal-700`}>
         <FileText className="h-5 w-5" />
       </span>
     );
   }
   return (
-    <span className={`${base} bg-gradient-to-br from-emerald-500 to-teal-600`}>
+    <span className={`${base} border-emerald-600/20 bg-emerald-600`}>
       <FileSpreadsheet className="h-5 w-5" />
     </span>
   );
@@ -52,114 +52,140 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
   const visible =
     category === "all" ? apps : apps.filter((a) => a.category === category);
 
-  const tabs: Array<{ key: "all" | AppCategory; label: string }> = [
-    { key: "all", label: CATEGORY_LABELS.all },
-    { key: "teacher", label: CATEGORY_LABELS.teacher },
-    { key: "office", label: CATEGORY_LABELS.office },
-    { key: "webapp", label: CATEGORY_LABELS.webapp },
+  const tabs: Array<{ key: "all" | AppCategory; label: string; count: number }> = [
+    { key: "all", label: CATEGORY_LABELS.all, count: apps.length },
+    {
+      key: "teacher",
+      label: CATEGORY_LABELS.teacher,
+      count: apps.filter((a) => a.category === "teacher").length,
+    },
+    {
+      key: "office",
+      label: CATEGORY_LABELS.office,
+      count: apps.filter((a) => a.category === "office").length,
+    },
+    {
+      key: "webapp",
+      label: CATEGORY_LABELS.webapp,
+      count: apps.filter((a) => a.category === "webapp").length,
+    },
   ];
 
   return (
-    <section id="san-pham" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section id="san-pham" className="mx-auto max-w-5xl px-4 pt-8 pb-10 sm:px-6">
+      {/* Compact Header + Segmented Filter Bar */}
+      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end dark:border-zinc-800">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            Bộ phần mềm QuannSoft
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Chọn công cụ bạn cần — tải trực tiếp, không quảng cáo, không cài phần mềm rác.
+          <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-white">
+            Phần mềm cho giáo viên &amp; văn phòng
+          </h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            Miễn phí tải về, gọn nhẹ, chạy trực tiếp không quảng cáo.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div
+          role="tablist"
+          aria-label="Lọc theo nhóm phần mềm"
+          className="inline-flex w-fit items-center rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        >
           {tabs.map((tab) => {
             const active = category === tab.key;
             return (
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setCategory(tab.key)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition duration-150 ${
                   active
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`font-mono text-[10px] ${
+                    active ? "text-teal-700 dark:text-teal-400" : "text-zinc-400 dark:text-zinc-500"
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
+      {/* Precision 2-Column Software Grid */}
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         {visible.map((app) => (
           <article
             key={app.slug}
-            className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/5 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-indigo-500/50"
+            className="flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-150 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#111114] dark:hover:border-zinc-700"
           >
-            <div>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <AppIcon slug={app.slug} />
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <AppMark slug={app.slug} />
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
                         <Link
                           href={`/apps/${app.slug}`}
-                          className="hover:text-indigo-600 dark:hover:text-indigo-400"
+                          className="hover:text-teal-700 dark:hover:text-teal-400"
                         >
                           {app.name}
                         </Link>
-                      </h3>
+                      </h2>
                       {app.badge && (
-                        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        <span className="rounded-md border border-teal-200 bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/60 dark:text-teal-300">
                           {app.badge}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                      v{app.version} • {app.platform} • {app.fileSize}
-                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        v{app.version}
+                      </span>
+                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium dark:bg-zinc-800">
+                        {app.platform}
+                      </span>
+                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono dark:bg-zinc-800">
+                        {app.fileSize}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {app.tagline}
-              </p>
-
-              <ul className="mt-4 space-y-1.5">
-                {app.features.slice(0, 2).map((feat) => (
-                  <li
-                    key={feat}
-                    className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400"
-                  >
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                <span className="inline-flex items-center gap-1 font-medium">
-                  <Download className="h-3.5 w-3.5 text-indigo-500" />
-                  {app.downloads.toLocaleString("vi-VN")} lượt
-                </span>
                 {app.sha256 && (
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                  <span
+                    title="Có mã kiểm chứng SHA-256"
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                  >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     SHA-256
                   </span>
                 )}
               </div>
 
+              <p className="mt-3.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {app.tagline}
+              </p>
+            </div>
+
+            {/* Unified Action Bar */}
+            <div className="flex items-center justify-between gap-2 border-t border-zinc-100 bg-zinc-50/70 px-5 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/40">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <Download className="h-3.5 w-3.5" />
+                <span>{app.downloads.toLocaleString("vi-VN")} lượt</span>
+              </span>
+
               <div className="flex items-center gap-2">
                 <Link
                   href={`/apps/${app.slug}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition duration-150 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   Chi tiết
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -170,7 +196,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                     href={`/api/download/${app.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white transition duration-150 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Dùng ngay
@@ -178,7 +204,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                 ) : (
                   <a
                     href={`/api/download/${app.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 text-xs font-semibold text-white transition duration-150 hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Tải về

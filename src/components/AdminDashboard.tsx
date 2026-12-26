@@ -155,7 +155,7 @@ export function AdminDashboard({
       body: JSON.stringify({ announcement, announcementActive }),
     });
     if (res.ok) {
-      showToast("Đã cập nhật thông báo toàn trang.");
+      showToast("Đã lưu thông báo.");
       await fetchOverview();
     }
   };
@@ -167,7 +167,7 @@ export function AdminDashboard({
       body: JSON.stringify({ status }),
     });
     if (res.ok) {
-      showToast("Đã cập nhật trạng thái phản hồi.");
+      showToast("Đã cập nhật trạng thái.");
       await fetchOverview();
     }
   };
@@ -182,24 +182,24 @@ export function AdminDashboard({
 
   if (!authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-slate-950">
-        <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-[#09090B]">
+        <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#111114]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-sm font-bold text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-950 font-display text-xs font-extrabold text-white dark:bg-white dark:text-zinc-950">
               QS
             </span>
             <div>
-              <h1 className="text-base font-bold text-slate-900 dark:text-white">
+              <h1 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
                 {SITE.name} Admin
               </h1>
-              <p className="text-xs text-slate-500">Đăng nhập trang quản trị</p>
+              <p className="text-xs text-zinc-500">Đăng nhập quản trị</p>
             </div>
           </div>
 
-          <form onSubmit={onLogin} className="mt-6 space-y-4">
+          <form onSubmit={onLogin} className="mt-5 space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Mật khẩu quản trị
+              <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                Mật khẩu
               </label>
               <input
                 type="password"
@@ -207,8 +207,8 @@ export function AdminDashboard({
                 autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nhập mật khẩu..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950"
+                placeholder="Nhập mật khẩu quản trị..."
+                className="h-10 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm outline-none focus:border-teal-600 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950"
               />
             </div>
 
@@ -221,27 +221,26 @@ export function AdminDashboard({
             <button
               type="submit"
               disabled={loggingIn}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
-              <Lock className="h-4 w-4" />
-              {loggingIn ? "Đang xác thực..." : "Đăng nhập"}
+              <Lock className="h-3.5 w-3.5" />
+              {loggingIn ? "Đang kiểm tra..." : "Đăng nhập"}
             </button>
           </form>
 
           {usingDefaultPassword && (
-            <p className="mt-4 rounded-lg bg-amber-50 p-3 text-[11px] text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
-              Chế độ máy cục bộ: mật khẩu mặc định là <code>quannsoft-admin</code>. Hãy đặt{" "}
-              <code>ADMIN_PASSWORD</code> trong biến môi trường trước khi đưa lên mạng.
+            <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+              Local dev: mật khẩu mặc định là <code>quannsoft-admin</code>.
             </p>
           )}
 
           <div className="mt-5 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-indigo-600"
+              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Về trang chủ {SITE.name}
+              Về trang chủ
             </Link>
           </div>
         </div>
@@ -256,26 +255,23 @@ export function AdminDashboard({
   const newFeedbackCount = feedback.filter((f) => f.status === "new").length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090B]">
+      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-[#09090B]/90">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-xs font-bold text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-950 font-display text-xs font-extrabold text-white dark:bg-white dark:text-zinc-950"
             >
               QS
             </Link>
-            <div>
-              <h1 className="text-sm font-bold text-slate-900 dark:text-white">
-                {SITE.name} Admin Console
+            <div className="leading-tight">
+              <h1 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                Quản trị {SITE.name}
               </h1>
-              <p className="text-[11px] text-slate-500">
-                Lưu trữ:{" "}
-                <strong className="uppercase text-indigo-600 dark:text-indigo-400">
-                  {data?.meta.storageMode ?? "..."}
-                </strong>
-              </p>
+              <span className="font-mono text-[10px] font-semibold uppercase text-teal-700 dark:text-teal-400">
+                {data?.meta.storageMode ?? "..."}
+              </span>
             </div>
           </div>
 
@@ -283,88 +279,86 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => void fetchOverview()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              Làm mới
+              <span className="hidden sm:inline">Làm mới</span>
             </button>
             <Link
               href="/"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              className="inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             >
               Xem web
             </Link>
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Đăng xuất
+              <span className="hidden sm:inline">Đăng xuất</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {toast && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
             <CheckCircle2 className="h-4 w-4" />
             {toast}
           </div>
         )}
 
-        {/* KPI Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        {/* KPI Row */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]">
+            <div className="flex items-center justify-between text-xs text-zinc-500">
               <span>Tổng lượt tải</span>
-              <Download className="h-4 w-4 text-indigo-500" />
+              <Download className="h-4 w-4 text-teal-600" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="mt-1.5 font-mono text-xl font-bold text-zinc-950 dark:text-white">
               {totalDownloads.toLocaleString("vi-VN")}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Phần mềm đang bật</span>
-              <Package className="h-4 w-4 text-emerald-500" />
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]">
+            <div className="flex items-center justify-between text-xs text-zinc-500">
+              <span>Đang hiển thị</span>
+              <Package className="h-4 w-4 text-emerald-600" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
-              {apps.filter((a) => a.published).length} / {apps.length}
+            <div className="mt-1.5 font-mono text-xl font-bold text-zinc-950 dark:text-white">
+              {apps.filter((a) => a.published).length}/{apps.length}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]">
+            <div className="flex items-center justify-between text-xs text-zinc-500">
               <span>Phản hồi mới</span>
               <Inbox className="h-4 w-4 text-amber-500" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="mt-1.5 font-mono text-xl font-bold text-zinc-950 dark:text-white">
               {newFeedbackCount}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Cơ sở dữ liệu</span>
-              <Database className="h-4 w-4 text-cyan-500" />
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]">
+            <div className="flex items-center justify-between text-xs text-zinc-500">
+              <span>Lưu trữ</span>
+              <Database className="h-4 w-4 text-zinc-500" />
             </div>
-            <div className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
-              {data?.meta.storageMode === "supabase"
-                ? "Supabase Cloud"
-                : "Local JSON (data/store.json)"}
+            <div className="mt-2 text-xs font-bold text-zinc-950 dark:text-white">
+              {data?.meta.storageMode === "supabase" ? "Supabase Cloud" : "Local JSON"}
             </div>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mt-8 flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+        {/* Segmented Tab Bar */}
+        <div className="mt-6 inline-flex flex-wrap items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {[
-            { id: "overview", label: "Tổng quan & Thông báo", icon: BarChart3 },
-            { id: "apps", label: `Quản lý Phần mềm (${apps.length})`, icon: Package },
-            { id: "feedback", label: `Góp ý & Báo lỗi (${feedback.length})`, icon: Inbox },
+            { id: "overview", label: "Tổng quan", icon: BarChart3 },
+            { id: "apps", label: `Phần mềm (${apps.length})`, icon: Package },
+            { id: "feedback", label: `Góp ý (${feedback.length})`, icon: Inbox },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -373,10 +367,10 @@ export function AdminDashboard({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id as typeof tab)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition duration-150 ${
                   active
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -386,29 +380,30 @@ export function AdminDashboard({
           })}
         </div>
 
-        {/* Tab 1: Overview + Banner */}
+        {/* Tab 1: Overview */}
         {tab === "overview" && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Lượt tải theo từng phần mềm
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]">
+              <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                Lượt tải từng phần mềm
               </h2>
-              <div className="mt-5 space-y-4">
+              <div className="mt-4 space-y-3.5">
                 {apps.map((app) => {
                   const pct = Math.round((app.downloads / maxDownloads) * 100);
                   return (
                     <div key={app.slug}>
-                      <div className="flex justify-between text-xs font-medium">
-                        <span className="text-slate-700 dark:text-slate-300">
-                          {app.name} <span className="text-slate-400">(v{app.version})</span>
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                          {app.name}{" "}
+                          <span className="font-mono text-zinc-400">v{app.version}</span>
                         </span>
-                        <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="font-mono font-bold text-teal-700 dark:text-teal-400">
                           {app.downloads.toLocaleString("vi-VN")}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 transition-all"
+                          className="h-full rounded-full bg-teal-600 transition-all"
                           style={{ width: `${Math.max(pct, app.downloads > 0 ? 6 : 2)}%` }}
                         />
                       </div>
@@ -420,26 +415,23 @@ export function AdminDashboard({
 
             <form
               onSubmit={saveBanner}
-              className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]"
             >
               <div className="flex items-center gap-2">
-                <Megaphone className="h-4 w-4 text-indigo-500" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <Megaphone className="h-4 w-4 text-teal-600" />
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
                   Thanh thông báo đầu trang
                 </h2>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
-                Hiển thị thông báo phiên bản mới hoặc lịch bảo trì ngay trên đầu trang chủ.
-              </p>
 
-              <label className="mt-4 flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="mt-3.5 flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 <input
                   type="checkbox"
                   checked={announcementActive}
                   onChange={(e) => setAnnouncementActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-zinc-300 text-teal-600"
                 />
-                Bật hiển thị thanh thông báo
+                Bật thông báo
               </label>
 
               <textarea
@@ -447,12 +439,12 @@ export function AdminDashboard({
                 value={announcement}
                 onChange={(e) => setAnnouncement(e.target.value)}
                 placeholder="Nhập nội dung thông báo..."
-                className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950"
+                className="mt-3 w-full rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs outline-none focus:border-teal-600 dark:border-zinc-700 dark:bg-zinc-950"
               />
 
               <button
                 type="submit"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
               >
                 <Save className="h-3.5 w-3.5" />
                 Lưu thông báo
@@ -461,143 +453,146 @@ export function AdminDashboard({
           </div>
         )}
 
-        {/* Tab 2: Apps Manager */}
+        {/* Tab 2: Apps */}
         {tab === "apps" && (
-          <div className="mt-6 space-y-4">
+          <div className="mt-5 space-y-3">
             {apps.map((app) => {
               const editing = editingSlug === app.slug;
               return (
                 <div
                   key={app.slug}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
                           {app.name}
                         </h3>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                           v{app.version}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                             app.published
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                              : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+                              : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                           }`}
                         >
-                          {app.published ? "Đang hiển thị" : "Đang ẩn"}
+                          {app.published ? "Đang bật" : "Đang ẩn"}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">{app.tagline}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500">{app.tagline}</p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => (editing ? setEditingSlug(null) : startEdit(app))}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-200"
+                      className="h-8 rounded-lg border border-zinc-200 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       {editing ? "Đóng" : "Chỉnh sửa"}
                     </button>
                   </div>
 
                   {editing && (
-                    <div className="mt-5 grid gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-2 dark:border-slate-800">
+                    <div className="mt-4 grid gap-3 border-t border-zinc-100 pt-4 text-xs sm:grid-cols-2 dark:border-zinc-800">
                       <div>
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
                           Phiên bản
                         </label>
                         <input
                           value={draft.version ?? ""}
                           onChange={(e) => setDraft({ ...draft, version: e.target.value })}
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
-                      <div>
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
-                          Dung lượng &amp; Nhãn (Badge)
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                            Dung lượng
+                          </label>
                           <input
                             value={draft.fileSize ?? ""}
                             onChange={(e) => setDraft({ ...draft, fileSize: e.target.value })}
-                            placeholder="~18 MB"
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                            className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                           />
+                        </div>
+                        <div>
+                          <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                            Nhãn
+                          </label>
                           <input
                             value={draft.badge ?? ""}
                             onChange={(e) => setDraft({ ...draft, badge: e.target.value })}
-                            placeholder="Mới nhất"
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                            className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                           />
                         </div>
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
-                          Link tải trực tiếp (GitHub Releases / Cloudflare R2)
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Link tải trực tiếp (GitHub Releases / R2)
                         </label>
                         <input
                           value={draft.downloadUrl ?? ""}
                           onChange={(e) => setDraft({ ...draft, downloadUrl: e.target.value })}
-                          placeholder="https://github.com/user/repo/releases/download/v1.0/Setup.exe"
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                          placeholder="https://github.com/quocquan2705/quannsoft/releases/download/..."
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
-                          GitHub Repo (tự đồng bộ bản mới nhất, vd: user/classt)
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          GitHub Repo (tự đồng bộ bản mới)
                         </label>
                         <input
                           value={draft.githubRepo ?? ""}
                           onChange={(e) => setDraft({ ...draft, githubRepo: e.target.value })}
-                          placeholder="username/repo"
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                          placeholder="quocquan2705/repo"
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
-                          Link kết quả VirusTotal
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Link VirusTotal
                         </label>
                         <input
                           value={draft.virustotalUrl ?? ""}
                           onChange={(e) => setDraft({ ...draft, virustotalUrl: e.target.value })}
                           placeholder="https://www.virustotal.com/gui/file/..."
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block font-semibold text-slate-600 dark:text-slate-400">
-                          Mã SHA-256 Checksum
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Mã SHA-256
                         </label>
                         <input
                           value={draft.sha256 ?? ""}
                           onChange={(e) => setDraft({ ...draft, sha256: e.target.value })}
-                          placeholder="Dán mã SHA-256 từ file SHA256SUMS.txt..."
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono dark:border-slate-700 dark:bg-slate-950"
+                          placeholder="Dán mã SHA-256..."
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 font-mono dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
 
                       <div className="flex items-center justify-between pt-2 sm:col-span-2">
-                        <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="flex items-center gap-2 font-semibold text-zinc-700 dark:text-zinc-300">
                           <input
                             type="checkbox"
                             checked={Boolean(draft.published)}
                             onChange={(e) =>
                               setDraft({ ...draft, published: e.target.checked })
                             }
-                            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                            className="h-4 w-4 rounded border-zinc-300 text-teal-600"
                           />
-                          Hiển thị công khai trên trang chủ
+                          Hiển thị công khai
                         </label>
 
                         <button
                           type="button"
                           onClick={() => void saveApp(app.slug)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-4 font-semibold text-white hover:bg-teal-800"
                         >
                           <Save className="h-3.5 w-3.5" />
-                          Lưu thay đổi
+                          Lưu
                         </button>
                       </div>
                     </div>
@@ -608,39 +603,39 @@ export function AdminDashboard({
           </div>
         )}
 
-        {/* Tab 3: Feedback Inbox */}
+        {/* Tab 3: Feedback */}
         {tab === "feedback" && (
-          <div className="mt-6 space-y-3">
+          <div className="mt-5 space-y-3">
             {feedback.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-                Chưa có góp ý hoặc báo lỗi nào từ người dùng.
+              <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-[#111114]">
+                Chưa có góp ý nào.
               </div>
             ) : (
               feedback.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111114]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-bold text-slate-900 dark:text-white">
+                        <span className="font-bold text-zinc-950 dark:text-white">
                           {item.senderName}
                         </span>
                         {item.contact && (
-                          <span className="text-slate-500">({item.contact})</span>
+                          <span className="text-zinc-500">({item.contact})</span>
                         )}
-                        <span className="rounded bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           {item.appSlug}
                         </span>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                           {item.kind}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+                      <p className="mt-1.5 text-sm text-zinc-700 dark:text-zinc-300">
                         {item.message}
                       </p>
-                      <p className="mt-1.5 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-zinc-400">
                         {new Date(item.createdAt).toLocaleString("vi-VN")}
                       </p>
                     </div>
@@ -651,7 +646,7 @@ export function AdminDashboard({
                         onChange={(e) =>
                           void setFbStatus(item.id, e.target.value as FeedbackStatus)
                         }
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                        className="h-8 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-950"
                       >
                         <option value="new">Mới</option>
                         <option value="in_progress">Đang xử lý</option>
@@ -660,7 +655,7 @@ export function AdminDashboard({
                       <button
                         type="button"
                         onClick={() => void removeFb(item.id)}
-                        className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50 dark:border-rose-900/60 dark:hover:bg-rose-950/40"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900/60 dark:hover:bg-rose-950/40"
                         aria-label="Xóa phản hồi"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

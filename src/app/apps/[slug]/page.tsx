@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
-  CheckCircle2,
+  Check,
   Code2,
   Download,
   ExternalLink,
-  HardDrive,
   History,
   ShieldCheck,
 } from "lucide-react";
@@ -49,75 +48,104 @@ export default async function AppDetailPage({
     <div className="flex min-h-screen flex-col">
       <Navbar apps={apps} />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Quay lại danh sách phần mềm
+          Danh sách phần mềm
         </Link>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-3">
-          {/* Main info */}
-          <div className="space-y-8 lg:col-span-2">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  {app.name}
-                </h1>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  v{app.version}
+        {/* Top Header + Primary Action Bar */}
+        <div className="mt-5 flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end dark:border-zinc-800">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-white">
+                {app.name}
+              </h1>
+              <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                v{app.version}
+              </span>
+              {app.badge && (
+                <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/60 dark:text-teal-300">
+                  {app.badge}
                 </span>
-                {app.badge && (
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                    {app.badge}
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-base font-medium text-slate-600 dark:text-slate-300">
-                {app.tagline}
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              )}
+            </div>
+            <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+              {app.tagline}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {app.liveUrl ? (
+              <a
+                href={`/api/download/${app.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-teal-700 px-5 text-xs font-semibold text-white transition hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Mở dùng ngay
+              </a>
+            ) : (
+              <a
+                href={`/api/download/${app.slug}`}
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-950 px-5 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              >
+                <Download className="h-4 w-4" />
+                Tải xuống v{app.version}
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          {/* Left: Description, Features, Changelog */}
+          <div className="space-y-5 lg:col-span-2">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]">
+              <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                Giới thiệu
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                 {app.description}
               </p>
-            </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900/70">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Tính năng nổi bật
-              </h2>
-              <ul className="mt-4 space-y-3">
+              <h3 className="mt-5 font-display text-sm font-bold text-zinc-950 dark:text-white">
+                Tính năng chính
+              </h3>
+              <ul className="mt-2.5 space-y-2">
                 {app.features.map((feat) => (
                   <li
                     key={feat}
-                    className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300"
+                    className="flex items-start gap-2.5 text-sm text-zinc-700 dark:text-zinc-300"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
                     <span>{feat}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900/70">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]">
               <div className="flex items-center gap-2">
-                <History className="h-4 w-4 text-indigo-500" />
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  Lịch sử phiên bản (Changelog)
+                <History className="h-4 w-4 text-zinc-500" />
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                  Lịch sử phiên bản
                 </h2>
               </div>
-              <div className="mt-4 space-y-4">
+              <div className="mt-3.5 space-y-3.5">
                 {app.changelog.map((entry) => (
                   <div
                     key={entry.version}
-                    className="border-l-2 border-indigo-200 pl-4 dark:border-indigo-500/40"
+                    className="border-l-2 border-zinc-200 pl-3.5 dark:border-zinc-800"
                   >
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                      <span>v{entry.version}</span>
-                      <span className="font-normal text-slate-400">({entry.date})</span>
+                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-950 dark:text-white">
+                      <span className="font-mono">v{entry.version}</span>
+                      <span className="font-normal text-zinc-400">{entry.date}</span>
                     </div>
-                    <ul className="mt-1.5 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                    <ul className="mt-1 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
                       {entry.notes.map((n) => (
                         <li key={n}>• {n}</li>
                       ))}
@@ -128,101 +156,77 @@ export default async function AppDetailPage({
             </div>
           </div>
 
-          {/* Download & Trust Sidebar */}
+          {/* Right: Specs & Verification */}
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              {app.liveUrl ? (
-                <a
-                  href={`/api/download/${app.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  Mở dùng ngay trên trình duyệt
-                </a>
-              ) : (
-                <a
-                  href={`/api/download/${app.slug}`}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
-                >
-                  <Download className="h-4 w-4" />
-                  Tải xuống v{app.version}
-                </a>
-              )}
-
-              <dl className="mt-5 space-y-3 text-xs">
-                <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Nền tảng</dt>
-                  <dd className="font-semibold text-slate-900 dark:text-white">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]">
+              <h2 className="font-display text-xs font-bold text-zinc-950 dark:text-white">
+                Thông tin tệp
+              </h2>
+              <dl className="mt-3.5 space-y-2.5 text-xs">
+                <div className="flex justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800/80">
+                  <dt className="text-zinc-500">Nền tảng</dt>
+                  <dd className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {app.platform}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Dung lượng</dt>
-                  <dd className="font-semibold text-slate-900 dark:text-white">
+                <div className="flex justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800/80">
+                  <dt className="text-zinc-500">Dung lượng</dt>
+                  <dd className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                     {app.fileSize}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Lượt tải</dt>
-                  <dd className="font-semibold text-indigo-600 dark:text-indigo-400">
+                <div className="flex justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800/80">
+                  <dt className="text-zinc-500">Lượt tải</dt>
+                  <dd className="font-mono font-semibold text-teal-700 dark:text-teal-400">
                     {app.downloads.toLocaleString("vi-VN")}
                   </dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1 text-slate-500">
-                    <HardDrive className="h-3.5 w-3.5" />
-                    Yêu cầu hệ thống
-                  </dt>
-                  <dd className="mt-1 font-medium text-slate-700 dark:text-slate-300">
+                  <dt className="text-zinc-500">Yêu cầu</dt>
+                  <dd className="mt-1 font-medium text-zinc-700 dark:text-zinc-300">
                     {app.requirements}
                   </dd>
                 </div>
               </dl>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/60">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                Xác thực an toàn
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111114]">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-950 dark:text-white">
+                <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                Kiểm chứng an toàn
               </div>
 
               <div className="mt-3 space-y-3 text-xs">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">SHA-256 Checksum</span>
+                    <span className="text-zinc-500">SHA-256</span>
                     {app.sha256 && <CopyHashButton value={app.sha256} />}
                   </div>
-                  <code className="mt-1 block break-all rounded-lg bg-white p-2 font-mono text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
-                    {app.sha256 || "Chưa gắn mã SHA-256 (cập nhật trong /admin)"}
+                  <code className="mt-1 block break-all rounded-lg bg-zinc-100 p-2 font-mono text-[11px] text-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+                    {app.sha256 || "Chưa cập nhật"}
                   </code>
                 </div>
 
-                {app.virustotalUrl ? (
+                {app.virustotalUrl && (
                   <a
                     href={app.virustotalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-400"
                   >
-                    Xem kết quả quét VirusTotal
+                    Kết quả VirusTotal
                     <ExternalLink className="h-3 w-3" />
                   </a>
-                ) : (
-                  <p className="text-[11px] text-slate-500">
-                    Có thể gắn link kết quả VirusTotal cho bản cài đặt trong trang <code>/admin</code>.
-                  </p>
                 )}
 
-                <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                    <Code2 className="h-3.5 w-3.5 text-indigo-500" />
-                    Auto-Update JSON Endpoint
+                <div className="border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                    <Code2 className="h-3.5 w-3.5" />
+                    Update JSON
                   </div>
                   <a
                     href={`/api/updates/${app.slug}`}
-                    className="mt-1 block truncate font-mono text-[11px] text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="mt-1 block truncate font-mono text-[11px] text-teal-700 hover:underline dark:text-teal-400"
                   >
                     /api/updates/{app.slug}
                   </a>
