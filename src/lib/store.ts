@@ -192,7 +192,21 @@ export async function getStoreData(): Promise<StoreData> {
     sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
   ]);
 
-  let apps = (appsRes.data ?? []).map((r) => rowToApp(r as Record<string, unknown>));
+  const defaultsBySlug = new Map(createInitialStore().apps.map((a) => [a.slug, a]));
+
+  let apps = (appsRes.data ?? []).map((r) => {
+    const item = rowToApp(r as Record<string, unknown>);
+    const def = defaultsBySlug.get(item.slug);
+    if (!item.downloadUrl && def?.downloadUrl) {
+      item.downloadUrl = def.downloadUrl;
+      item.fileSize = def.fileSize;
+      if (item.slug === "boctham" && item.version === "1.2.0") {
+        item.version = def.version;
+        item.sha256 = item.sha256 || def.sha256;
+      }
+    }
+    return item;
+  });
   if (apps.length === 0) {
     const initial = createInitialStore();
     await sb.from("apps").upsert(initial.apps.map(appToRow));
@@ -272,8 +286,10 @@ export async function updateApp(
   const existing = await getAppBySlug(slug);
   if (!existing) return null;
   const merged: AppItem = { ...existing, ...patch, updatedAt: now };
-  const { error } = await sb.from("apps").update(appToRow(merged)).eq("slug", slug);
-  if (error) throw error;
+  const { error } = await sb
+    .from("apps")
+    .upsert(appToRow(merged), { onConflict: "slug" });
+  if (error) throw new Error(error.message);
   return merged;
 }
 

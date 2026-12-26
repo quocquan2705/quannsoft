@@ -56,7 +56,11 @@ export async function PATCH(
       return NextResponse.json({ error: "Không tìm thấy ứng dụng." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, app: updated });
-  } catch {
-    return NextResponse.json({ error: "Không thể cập nhật." }, { status: 400 });
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : "Không thể cập nhật.";
+    return NextResponse.json(
+      { error: `Lưu thất bại: ${detail}` },
+      { status: 500 },
+    );
   }
 }
