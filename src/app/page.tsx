@@ -11,9 +11,9 @@ export default async function HomePage() {
   const [apps, store] = await Promise.all([getPublishedApps(), getStoreData()]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="studio-backdrop flex min-h-screen flex-col">
       {store.settings.announcementActive && store.settings.announcement && (
-        <div className="border-b border-teal-200/80 bg-teal-50 px-4 py-2 text-center text-xs font-medium text-teal-900 dark:border-teal-900/60 dark:bg-teal-950/60 dark:text-teal-200">
+        <div className="border-b border-blue-200/70 bg-blue-600 px-4 py-2 text-center text-xs font-medium text-white dark:border-white/10 dark:bg-blue-600/90">
           {store.settings.announcement}
         </div>
       )}
@@ -25,14 +25,16 @@ export default async function HomePage() {
         <SupportStrip apps={apps} />
       </main>
 
-      <footer className="border-t border-zinc-200 bg-white py-5 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
+      <footer className="border-t border-slate-200/70 bg-white/60 py-5 text-xs text-slate-500 backdrop-blur-md dark:border-white/10 dark:bg-[#070B14]/70 dark:text-slate-400">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
           <span>
-            © {new Date().getFullYear()} <strong className="text-zinc-800 dark:text-zinc-200">{SITE.name}</strong> ({SITE.author})
+            © {new Date().getFullYear()}{" "}
+            <strong className="text-slate-800 dark:text-slate-200">{SITE.name}</strong> —{" "}
+            {SITE.author}
           </span>
           <div className="flex items-center gap-4">
             <span>Zalo: {SITE.zaloContact}</span>
-            <Link href="/admin" className="hover:text-zinc-950 dark:hover:text-white">
+            <Link href="/admin" className="hover:text-blue-600 dark:hover:text-sky-400">
               Quản trị
             </Link>
           </div>

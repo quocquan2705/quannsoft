@@ -52,18 +52,18 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
 
   return (
     <>
-      <section className="mx-auto max-w-5xl px-4 pb-14 sm:px-6">
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111114]">
-          <div className="flex flex-col items-stretch justify-between gap-3 p-4 sm:flex-row sm:items-center">
+      <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/85 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-[#0E1525]/80">
+          <div className="flex flex-col items-stretch justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={() => setGuideOpen((v) => !v)}
-              className="inline-flex items-center gap-2.5 text-left text-xs font-semibold text-zinc-700 transition hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+              className="inline-flex items-center gap-2.5 text-left text-xs font-semibold text-slate-700 transition hover:text-blue-700 dark:text-slate-300 dark:hover:text-sky-400"
             >
-              <ShieldCheck className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>Hướng dẫn cài đặt khi Windows hiện cảnh báo SmartScreen</span>
               <ChevronDown
-                className={`h-4 w-4 text-zinc-400 transition duration-150 ${
+                className={`h-4 w-4 text-slate-400 transition duration-150 ${
                   guideOpen ? "rotate-180" : ""
                 }`}
               />
@@ -76,17 +76,17 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                 setError("");
                 setModalOpen(true);
               }}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 text-xs font-semibold text-zinc-800 transition duration-150 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-800 shadow-xs transition duration-150 hover:border-blue-300 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" />
-              Gửi góp ý / Báo lỗi
+              Góp ý / Báo lỗi
             </button>
           </div>
 
           {guideOpen && (
-            <div className="grid gap-3 border-t border-zinc-100 bg-zinc-50/70 p-4 text-xs leading-relaxed text-zinc-600 sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
+            <div className="grid gap-4 border-t border-slate-100 bg-slate-50/75 px-5 py-4 text-xs leading-relaxed text-slate-600 sm:grid-cols-3 dark:border-white/8 dark:bg-white/[0.02] dark:text-slate-400">
               <div>
-                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="font-semibold text-slate-900 dark:text-white">
                   1. Cảnh báo xanh SmartScreen
                 </p>
                 <p className="mt-1">
@@ -95,19 +95,19 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                 </p>
               </div>
               <div>
-                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="font-semibold text-slate-900 dark:text-white">
                   2. Kiểm tra mã SHA-256
                 </p>
                 <p className="mt-1">
-                  Mở trang <strong>Chi tiết</strong> từng phần mềm để đối chiếu mã SHA-256 hoặc xem link VirusTotal.
+                  Mở trang <strong>Chi tiết</strong> từng phần mềm để đối chiếu mã SHA-256 hoặc xem kết quả VirusTotal.
                 </p>
               </div>
               <div>
-                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="font-semibold text-slate-900 dark:text-white">
                   3. Bảo mật dữ liệu offline
                 </p>
                 <p className="mt-1">
-                  Toàn bộ giáo án, bảng điểm và file văn phòng được xử lý trực tiếp trên máy của bạn.
+                  Tài liệu giáo án và file văn phòng được xử lý trực tiếp trên máy cá nhân của bạn.
                 </p>
               </div>
             </div>
@@ -117,21 +117,21 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 px-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4 backdrop-blur-sm"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0F1626]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
-              <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-white/10">
+              <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
                 Gửi góp ý / Báo lỗi
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-white"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
                 aria-label="Đóng hộp thoại"
               >
                 <X className="h-4 w-4" />
@@ -141,14 +141,14 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
             <div className="p-5">
               {done ? (
                 <div className="space-y-3 py-4 text-center">
-                  <CheckCircle2 className="mx-auto h-8 w-8 text-teal-600 dark:text-teal-400" />
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                  <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     Đã gửi phản hồi thành công
                   </p>
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="inline-flex h-9 items-center rounded-lg bg-zinc-950 px-4 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
+                    className="inline-flex h-9 items-center rounded-full bg-slate-950 px-5 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
                   >
                     Đóng
                   </button>
@@ -157,7 +157,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                 <form onSubmit={onSubmit} className="space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Họ tên *
                       </label>
                       <input
@@ -167,11 +167,11 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
                         placeholder="Tên của bạn"
-                        className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm outline-none focus:border-teal-600 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Zalo / Email
                       </label>
                       <input
@@ -179,20 +179,20 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                         value={contact}
                         onChange={(e) => setContact(e.target.value)}
                         placeholder="Không bắt buộc"
-                        className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm outline-none focus:border-teal-600 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Phần mềm
                       </label>
                       <select
                         value={appSlug}
                         onChange={(e) => setAppSlug(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium outline-none focus:border-teal-600 dark:border-zinc-700 dark:bg-zinc-950"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120]"
                       >
                         <option value="general">Chung / QuannSoft</option>
                         {apps.map((a) => (
@@ -203,13 +203,13 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Phân loại
                       </label>
                       <select
                         value={kind}
                         onChange={(e) => setKind(e.target.value as FeedbackKind)}
-                        className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium outline-none focus:border-teal-600 dark:border-zinc-700 dark:bg-zinc-950"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium outline-none focus:border-blue-500 dark:border-white/12 dark:bg-[#0B1120]"
                       >
                         <option value="feature">Đề xuất tính năng</option>
                         <option value="bug">Báo lỗi</option>
@@ -219,7 +219,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Nội dung *
                     </label>
                     <textarea
@@ -229,7 +229,7 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Mô tả ngắn vấn đề hoặc góp ý..."
-                      className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm outline-none focus:border-teal-600 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:border-blue-500 focus:bg-white dark:border-white/12 dark:bg-white/5"
                     />
                   </div>
 
@@ -243,14 +243,14 @@ export function SupportStrip({ apps }: { apps: AppItem[] }) {
                     <button
                       type="button"
                       onClick={() => setModalOpen(false)}
-                      className="h-9 rounded-lg border border-zinc-200 px-3.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+                      className="h-9 rounded-full border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-white/12 dark:text-slate-300"
                     >
                       Hủy
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-blue-600 px-5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
                       {submitting ? "Đang gửi..." : "Gửi"}

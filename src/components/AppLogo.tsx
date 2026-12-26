@@ -1,0 +1,57 @@
+const LOGO_MAP: Record<
+  string,
+  { src: string; glow: string }
+> = {
+  classt: {
+    src: "/logos/classt.png",
+    glow: "from-blue-500/30 to-pink-500/30",
+  },
+  boctham: {
+    src: "/logos/boctham.svg",
+    glow: "from-blue-600/30 to-amber-500/30",
+  },
+  "converter-studio-pro": {
+    src: "/logos/converter-studio-pro.png",
+    glow: "from-indigo-500/30 to-orange-500/30",
+  },
+  "personal-office": {
+    src: "/logos/personal-office.svg",
+    glow: "from-blue-600/25 via-emerald-500/25 to-orange-500/25",
+  },
+};
+
+export function AppLogo({
+  slug,
+  name,
+  size = "md",
+}: {
+  slug: string;
+  name: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const meta = LOGO_MAP[slug] ?? {
+    src: "/logos/personal-office.svg",
+    glow: "from-sky-500/25 to-indigo-500/25",
+  };
+
+  const dims =
+    size === "sm"
+      ? "h-9 w-9 rounded-xl"
+      : size === "lg"
+        ? "h-[72px] w-[72px] rounded-[20px]"
+        : "h-16 w-16 rounded-2xl";
+
+  return (
+    <div className="relative shrink-0">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-1.5 rounded-[22px] bg-gradient-to-br ${meta.glow} opacity-75 blur-md transition duration-300 group-hover:opacity-100`}
+      />
+      <img
+        src={meta.src}
+        alt={`Logo ${name}`}
+        className={`relative ${dims} object-cover shadow-md ring-1 ring-black/10 dark:ring-white/15`}
+      />
+    </div>
+  );
+}
