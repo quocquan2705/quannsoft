@@ -195,7 +195,7 @@ export default async function AppDetailPage({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Main Column */}
-          <div className="space-y-5 lg:col-span-2">
+          <div className="min-w-0 space-y-5 lg:col-span-2">
             <AppScreenshotGallery
               screenshots={app.screenshots}
               demoVideoUrl={app.demoVideoUrl}
@@ -288,7 +288,7 @@ export default async function AppDetailPage({
           </div>
 
           {/* Specs & Verification */}
-          <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <h2 className="font-display text-xs font-bold text-slate-950 dark:text-white">
                 {isWebApp ? "Thông tin ứng dụng" : "Thông tin tệp"}
