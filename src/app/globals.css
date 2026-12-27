@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -14,7 +14,7 @@
   }
 
   body {
-    @apply bg-[#F4F6FA] text-slate-900 antialiased dark:bg-[#05070E] dark:text-slate-100;
+    @apply bg-[#F7F9FC] text-slate-900 antialiased dark:bg-[#070C17] dark:text-slate-100;
   }
 
   button,
@@ -30,71 +30,15 @@
 
 .studio-backdrop {
   background:
-    radial-gradient(65% 40% at 15% 0%, rgba(37, 99, 235, 0.1), transparent 70%),
-    radial-gradient(50% 35% at 88% 4%, rgba(14, 165, 233, 0.08), transparent 70%);
+    radial-gradient(60% 38% at 16% 0%, rgba(37, 99, 235, 0.09), transparent 70%),
+    radial-gradient(48% 34% at 86% 4%, rgba(34, 195, 238, 0.08), transparent 70%);
 }
 
 .dark .studio-backdrop {
   background:
-    radial-gradient(65% 40% at 18% -5%, rgba(56, 189, 248, 0.16), transparent 68%),
-    radial-gradient(55% 40% at 85% 0%, rgba(99, 102, 241, 0.16), transparent 68%),
-    radial-gradient(45% 30% at 50% 25%, rgba(236, 72, 153, 0.05), transparent 70%);
-}
-
-@keyframes popIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateY(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes shakeX {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-}
-
-.animate-pop {
-  animation: popIn 0.22s ease-out both;
-}
-
-.animate-shake {
-  animation: shakeX 0.32s ease-in-out both;
-}
-
-@keyframes floatY {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
-}
-
-@keyframes wiggleChest {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-3deg) scale(1.03); }
-  75% { transform: rotate(3deg) scale(1.03); }
-}
-
-@keyframes flamePulse {
-  0%, 100% { transform: scaleX(1); opacity: 0.9; }
-  50% { transform: scaleX(1.3); opacity: 1; }
-}
-
-.animate-float {
-  animation: floatY 2.4s ease-in-out infinite;
-}
-
-.animate-wiggle:hover {
-  animation: wiggleChest 0.45s ease-in-out infinite;
-}
-
-.animate-flame {
-  transform-origin: right center;
-  animation: flamePulse 0.25s ease-in-out infinite;
+    radial-gradient(58% 38% at 18% -4%, rgba(34, 195, 238, 0.14), transparent 68%),
+    radial-gradient(52% 38% at 86% 0%, rgba(57, 120, 246, 0.16), transparent 68%),
+    radial-gradient(40% 26% at 50% 22%, rgba(99, 102, 241, 0.06), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

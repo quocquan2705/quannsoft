@@ -40,7 +40,13 @@ const SPOTLIGHT_ACCENT: Record<string, string> = {
 
 type SortKey = "default" | "downloads" | "name";
 
-export function AppShowcase({ apps }: { apps: AppItem[] }) {
+export function AppShowcase({
+  apps,
+  hideSpotlight = false,
+}: {
+  apps: AppItem[];
+  hideSpotlight?: boolean;
+}) {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [category, setCategory] = useState<"all" | AppCategory>("all");
   const [query, setQuery] = useState("");
@@ -111,9 +117,9 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-7 pb-10 sm:px-6">
-        {/* 1. Interactive Spotlight Hero Banner */}
-        {featured && (
+      <section className="mx-auto max-w-6xl px-4 pt-4 pb-10 sm:px-6">
+        {/* 1. Interactive Spotlight Hero Banner (hidden when HomeHero is active) */}
+        {!hideSpotlight && featured && (
           <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/12 dark:bg-[#0B1120]/90 dark:shadow-black/50">
             {/* Dynamic ambient aura matching active app */}
             <div

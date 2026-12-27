@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { SITE } from "@/config/site";
 import "./globals.css";
 
-const inter = Inter({
+const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-inter",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
-  weight: ["700", "800"],
-  display: "swap",
-  variable: "--font-jakarta",
+  variable: "--font-be-vietnam",
 });
 
 const jetbrains = JetBrains_Mono({
@@ -44,7 +37,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Mac dinh Dark Tech Studio; chi chuyen Light khi nguoi dung chu dong bam nut doi
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
@@ -64,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`dark ${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`dark ${beVietnamPro.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>

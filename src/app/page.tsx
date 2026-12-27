@@ -1,7 +1,9 @@
 import { SITE } from "@/config/site";
 import { getPublicRoadmap, getPublishedApps, getStoreData } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
+import { HomeHero } from "@/components/HomeHero";
 import { AppShowcase } from "@/components/AppShowcase";
+import { HomeSections } from "@/components/HomeSections";
 import { RoadmapStrip } from "@/components/RoadmapStrip";
 import { SupportStrip } from "@/components/SupportStrip";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -17,16 +19,23 @@ export default async function HomePage() {
   const baseUrl = SITE.url.replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE.name,
-    description: SITE.description,
-    url: baseUrl,
-    inLanguage: "vi",
-    publisher: {
-      "@type": "Organization",
-      name: SITE.name,
-      url: baseUrl,
-    },
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: SITE.name,
+        url: baseUrl,
+        logo: `${baseUrl}/icon.svg`,
+        founder: { "@type": "Person", name: SITE.author },
+      },
+      {
+        "@type": "WebSite",
+        name: SITE.name,
+        description: SITE.description,
+        url: baseUrl,
+        inLanguage: "vi",
+        publisher: { "@type": "Organization", name: SITE.name, url: baseUrl },
+      },
+    ],
   };
 
   return (
@@ -44,7 +53,9 @@ export default async function HomePage() {
       <Navbar apps={apps} />
 
       <main className="flex-1">
-        <AppShowcase apps={apps} />
+        <HomeHero apps={apps} />
+        <AppShowcase apps={apps} hideSpotlight />
+        <HomeSections apps={apps} />
         <RoadmapStrip initialItems={roadmap} apps={apps} />
         <SupportStrip apps={apps} />
       </main>
