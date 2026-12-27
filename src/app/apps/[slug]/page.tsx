@@ -326,40 +326,30 @@ export default async function AppDetailPage({
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-950 dark:text-white">
                 <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                Kiểm chứng an toàn
+                An toàn & Tin cậy
               </div>
 
-              <div className="mt-3 space-y-3 text-xs">
+              <div className="mt-3 space-y-2.5 text-xs">
                 {isWebApp ? (
-                  <p className="rounded-xl bg-emerald-50 p-3 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-                    Chạy trực tiếp trên trình duyệt qua HTTPS — không cần file cài đặt.
+                  <p className="rounded-xl bg-emerald-50 p-3 leading-relaxed text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    Chạy trực tiếp trên trình duyệt qua HTTPS — không cần cài đặt, không thu thập dữ liệu.
                   </p>
                 ) : (
                   <>
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">SHA-256</span>
-                        {app.sha256 && <CopyHashButton value={app.sha256} />}
-                      </div>
-                      <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2.5 font-mono text-[11px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
-                        {app.sha256 || "Đang cập nhật"}
-                      </code>
-                    </div>
-
-                    {app.sha256 && (
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1 text-slate-500">
-                            <Terminal className="h-3 w-3" />
-                            Lệnh kiểm tra (PowerShell)
-                          </span>
-                          <CopyHashButton value={psVerifyCmd} />
-                        </div>
-                        <code className="mt-1 block overflow-x-auto whitespace-nowrap rounded-xl bg-slate-100 p-2 font-mono text-[10px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
-                          {psVerifyCmd}
-                        </code>
-                      </div>
-                    )}
+                    <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
+                      <li className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                        <span>Miễn phí, không quảng cáo, không phần mềm rác</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                        <span>Xử lý dữ liệu trực tiếp trên máy cá nhân</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                        <span>Bản cài đặt chính chủ có mã kiểm chứng SHA-256</span>
+                      </li>
+                    </ul>
 
                     {app.virustotalUrl && (
                       <a
@@ -368,25 +358,59 @@ export default async function AppDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
                       >
-                        Kết quả VirusTotal
+                        Xem kết quả VirusTotal
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
+
+                    <details className="group border-t border-slate-100 pt-2.5 dark:border-white/8">
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-500 transition hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+                        <span>Chi tiết kỹ thuật & SHA-256</span>
+                        <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
+                      </summary>
+
+                      <div className="mt-3 space-y-3">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] text-slate-500">SHA-256</span>
+                            {app.sha256 && <CopyHashButton value={app.sha256} />}
+                          </div>
+                          <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2.5 font-mono text-[10px] leading-relaxed text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                            {app.sha256 || "Đang cập nhật"}
+                          </code>
+                        </div>
+
+                        {app.sha256 && (
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                                <Terminal className="h-3 w-3" />
+                                PowerShell
+                              </span>
+                              <CopyHashButton value={psVerifyCmd} />
+                            </div>
+                            <code className="mt-1 block break-words rounded-xl bg-slate-100 p-2.5 font-mono text-[10px] leading-relaxed text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                              {psVerifyCmd}
+                            </code>
+                          </div>
+                        )}
+
+                        <div className="border-t border-slate-100 pt-2.5 dark:border-white/8">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                            <Code2 className="h-3.5 w-3.5" />
+                            Update API
+                          </div>
+                          <a
+                            href={`/api/updates/${app.slug}`}
+                            className="mt-1 block truncate font-mono text-[11px] text-blue-600 hover:underline dark:text-sky-400"
+                          >
+                            /api/updates/{app.slug}
+                          </a>
+                        </div>
+                      </div>
+                    </details>
                   </>
                 )}
-
-                <div className="border-t border-slate-100 pt-3 dark:border-white/8">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                    <Code2 className="h-3.5 w-3.5" />
-                    Update JSON
-                  </div>
-                  <a
-                    href={`/api/updates/${app.slug}`}
-                    className="mt-1 block truncate font-mono text-[11px] text-blue-600 hover:underline dark:text-sky-400"
-                  >
-                    /api/updates/{app.slug}
-                  </a>
-                </div>
               </div>
             </div>
           </aside>
