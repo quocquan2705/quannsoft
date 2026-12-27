@@ -26,30 +26,31 @@ export const DEFAULT_APPS: AppItem[] = [
       "Bộ phần mềm văn phòng Desktop hoàn chỉnh (Word .docx, Excel .xlsx, PowerPoint .pptx và PDF) chạy 100% offline trên Windows, giao diện tiếng Việt mặc định và không cần bản quyền Microsoft Office. Tích hợp sẵn 2 plugin độc quyền WX Giáo Viên (soạn giáo án CV 5512, trộn đề trắc nghiệm + đáp án, ký hiệu Toán–Lý–Hóa) và WX Tools (chuẩn hóa Nghị định 30/2020/NĐ-CP, đổi số thành chữ VN, tạo mã QR offline) cùng 6 mẫu tài liệu Việt Nam cài sẵn.",
     category: "teacher",
     platform: "Windows (64-bit)",
-    version: "1.0.0",
-    fileSize: "358.4 MB",
-    badge: "Mới ra mắt",
-    downloadUrl: "",
+    version: "2.0.0",
+    fileSize: "357.4 MB",
+    badge: "Mới ra mắt v2.0",
+    downloadUrl:
+      "https://github.com/quocquan2705/wxoffice/releases/download/v2.0.0/WXOffice-Setup-x64.exe",
     liveUrl: "",
     githubRepo: "quocquan2705/wxoffice",
-    sha256:
-      "9A230A4B02F0A25F1FE6125F596D86893110E2558CB31B6CF24616A6F7FD7886",
+    sha256: "",
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), chạy 100% offline không cần Microsoft Office",
     features: [
       "Mở, soạn thảo và lưu chuẩn Word (.docx), Excel (.xlsx), PowerPoint (.pptx) & PDF hoàn toàn offline",
       "Plugin WX Giáo Viên: chèn Khung Đề Thi, Giáo án Công văn 5512, Khung Điểm & Lời phê chỉ bằng 1 click",
-      "Trộn đề trắc nghiệm tự động kèm sinh bảng đáp án ngay trong tài liệu + bảng ký hiệu Toán–Lý–Hóa nhanh",
+      "Trộn đề trắc nghiệm tự động kèm sinh bảng đáp án ngay trong tài liệu + 36 ký hiệu Toán–Lý–Hóa nhanh",
       "Plugin WX Tools: chuẩn hóa văn bản theo Nghị định 30/2020/NĐ-CP, đổi số tiền thành chữ tiếng Việt & tạo QR offline",
-      "Cài sẵn 6 mẫu chuẩn Việt Nam: Giáo án 5512, Sổ điểm học sinh, Slide bài giảng, Hợp đồng, Bảng chi tiêu, CV",
+      "Cài sẵn 6 mẫu chuẩn Việt Nam: Sổ điểm Thông tư 22 (tự động tính ĐTB & xếp loại), Giáo án 5512, Slide bài giảng, Hợp đồng, Bảng chi tiêu, CV",
     ],
     changelog: [
       {
-        version: "1.0.0",
+        version: "2.0.0",
         date: "2026-12-27",
         notes: [
-          "Phát hành bản cài đặt Windows 64-bit hoàn chỉnh (WXOffice-Setup-x64.exe)",
-          "Tích hợp sẵn Plugin WX Giáo Viên v2.5, Plugin WX Tools v2.0 và 6 mẫu tài liệu Việt Nam",
+          "Phát hành bản cài đặt Windows 64-bit hoàn chỉnh (WXOffice-Setup-x64.exe) với giao diện sáng sắc nét, mặc định tiếng Việt",
+          "Tích hợp sẵn Plugin WX Giáo Viên (CV 5512, Trộn đề + Đáp án, 36 ký hiệu Toán–Lý–Hóa) và Plugin WX Tools (NĐ 30/2020, Đổi số thành chữ, QR offline)",
+          "Cài sẵn 6 mẫu Việt Nam gồm Sổ điểm Thông tư 22/2021/TT-BGDĐT tính điểm trung bình & xếp loại tự động",
         ],
       },
     ],
@@ -79,6 +80,10 @@ export const DEFAULT_APPS: AppItem[] = [
       {
         q: "File soạn trên WXOffice gửi sang máy cài Microsoft Word/Excel có bị lỗi font không?",
         a: "Không. WXOffice dùng chuẩn định dạng OOXML (.docx, .xlsx, .pptx) và font Times New Roman chuẩn Nghị định 30/2020/NĐ-CP nên mở trên Microsoft Office giữ nguyên bố cục.",
+      },
+      {
+        q: "Windows hiện cảnh báo xanh SmartScreen khi chạy file cài đặt thì làm sao?",
+        a: "Đây là cảnh báo mặc định với phần mềm độc lập chưa mua chứng chỉ ký số. Thầy/cô bấm More info (Thông tin thêm) → Run anyway (Vẫn chạy) để cài đặt bình thường.",
       },
     ],
     relatedSlugs: ["classt", "converter-studio-pro", "personal-office"],
