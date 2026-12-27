@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1120"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="18" fill="url(#bg3)"/>
+  <text x="64" y="84" fill="#38bdf8" font-size="14" font-weight="800" letter-spacing="1.5">BỘ OFFICE TIẾNG VIỆT TOÀN DIỆN CHO GIÁO VIÊN &amp; VĂN PHÒNG</text>
+  <text x="64" y="136" fill="#ffffff" font-size="40" font-weight="800">WXOffice Desktop — 4 trong 1 + 6 Mẫu Chuẩn VN</text>
+  <text x="64" y="172" fill="#cbd5e1" font-size="17">Cài 1 file .exe duy nhất • 100% Offline • Tương thích hoàn toàn Word, Excel, PowerPoint &amp; PDF</text>
+
+  <!-- 4 Core Modules -->
+  <g transform="translate(64 214)">
+    <rect width="250" height="148" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(59,130,246,0.45)"/>
+    <rect x="20" y="20" width="44" height="44" rx="12" fill="#2563eb"/>
+    <text x="42" y="49" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">W</text>
+    <text x="20" y="96" fill="#ffffff" font-size="18" font-weight="800">Soạn thảo Văn bản</text>
+    <text x="20" y="122" fill="#94a3b8" font-size="13">Mở &amp; xuất .DOCX, .PDF chuẩn</text>
+  </g>
+
+  <g transform="translate(338 214)">
+    <rect width="250" height="148" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(16,185,129,0.45)"/>
+    <rect x="20" y="20" width="44" height="44" rx="12" fill="#16a34a"/>
+    <text x="42" y="49" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">X</text>
+    <text x="20" y="96" fill="#ffffff" font-size="18" font-weight="800">Bảng tính Thông minh</text>
+    <text x="20" y="122" fill="#94a3b8" font-size="13">Đầy đủ hàm Excel .XLSX</text>
+  </g>
+
+  <g transform="translate(612 214)">
+    <rect width="250" height="148" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(249,115,22,0.45)"/>
+    <rect x="20" y="20" width="44" height="44" rx="12" fill="#ea580c"/>
+    <text x="42" y="49" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">P</text>
+    <text x="20" y="96" fill="#ffffff" font-size="18" font-weight="800">Trình chiếu Bài giảng</text>
+    <text x="20" y="122" fill="#94a3b8" font-size="13">Tạo &amp; chiếu Slide .PPTX mượt</text>
+  </g>
+
+  <g transform="translate(886 214)">
+    <rect width="250" height="148" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(236,72,153,0.45)"/>
+    <rect x="20" y="20" width="44" height="44" rx="12" fill="#db2777"/>
+    <text x="42" y="48" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">PDF</text>
+    <text x="20" y="96" fill="#ffffff" font-size="18" font-weight="800">Đọc &amp; Điền Biểu mẫu</text>
+    <text x="20" y="122" fill="#94a3b8" font-size="13">Xem, chú thích &amp; xuất PDF</text>
+  </g>
+
+  <!-- 6 Built-in Vietnamese Templates -->
+  <text x="64" y="418" fill="#ffffff" font-size="20" font-weight="800">6 mẫu tài liệu Việt Nam cài sẵn — mở lên dùng ngay:</text>
+
+  <g transform="translate(64 440)" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)">
+    <rect width="340" height="92" rx="12"/>
+    <rect x="366" width="340" height="92" rx="12"/>
+    <rect x="732" width="340" height="92" rx="12"/>
+    <rect y="112" width="340" height="92" rx="12"/>
+    <rect x="366" y="112" width="340" height="92" rx="12"/>
+    <rect x="732" y="112" width="340" height="92" rx="12"/>
+  </g>
+
+  <g transform="translate(64 440)" font-size="15" font-weight="700" fill="#f8fafc">
+    <text x="20" y="38">1. Giáo án chuẩn Công văn 5512</text>
+    <text x="20" y="64" fill="#94a3b8" font-size="12.5" font-weight="500">Giao_An_Chuan_5512.docx</text>
+
+    <text x="386" y="38">2. Sổ điểm xếp loại học sinh</text>
+    <text x="386" y="64" fill="#94a3b8" font-size="12.5" font-weight="500">So_Diem_Xep_Loai_Hoc_Sinh.xlsx</text>
+
+    <text x="752" y="38">3. Slide bài giảng WXOffice</text>
+    <text x="752" y="64" fill="#94a3b8" font-size="12.5" font-weight="500">Slide_Thuyet_Trinh_WXOffice.pptx</text>
+
+    <text x="20" y="150">4. Bảng chi tiêu thông minh</text>
+    <text x="20" y="176" fill="#94a3b8" font-size="12.5" font-weight="500">Bang_Chi_Tieu_Thong_Minh.xlsx</text>
+
+    <text x="386" y="150">5. Hợp đồng mẫu Việt Nam</text>
+    <text x="386" y="176" fill="#94a3b8" font-size="12.5" font-weight="500">Hop_Dong_Mau_VN.docx</text>
+
+    <text x="752" y="150">6. CV xin việc chuyên nghiệp</text>
+    <text x="752" y="176" fill="#94a3b8" font-size="12.5" font-weight="500">CV_Xin_Viec_Chuyen_Nghiep.docx</text>
+  </g>
+
+  <rect x="64" y="670" width="1072" height="3" rx="1.5" fill="url(#accent)" opacity="0.65"/>
+</svg>

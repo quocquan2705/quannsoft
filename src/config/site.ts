@@ -19,6 +19,74 @@ export const CATEGORY_LABELS = {
 
 export const DEFAULT_APPS: AppItem[] = [
   {
+    slug: "wxoffice",
+    name: "WXOffice",
+    tagline: "Bộ Office tiếng Việt offline cho giáo viên — tích hợp WX Giáo Viên & chuẩn NĐ 30",
+    description:
+      "Bộ phần mềm văn phòng Desktop hoàn chỉnh (Word .docx, Excel .xlsx, PowerPoint .pptx và PDF) chạy 100% offline trên Windows, giao diện tiếng Việt mặc định và không cần bản quyền Microsoft Office. Tích hợp sẵn 2 plugin độc quyền WX Giáo Viên (soạn giáo án CV 5512, trộn đề trắc nghiệm + đáp án, ký hiệu Toán–Lý–Hóa) và WX Tools (chuẩn hóa Nghị định 30/2020/NĐ-CP, đổi số thành chữ VN, tạo mã QR offline) cùng 6 mẫu tài liệu Việt Nam cài sẵn.",
+    category: "teacher",
+    platform: "Windows (64-bit)",
+    version: "1.0.0",
+    fileSize: "358.4 MB",
+    badge: "Mới ra mắt",
+    downloadUrl: "",
+    liveUrl: "",
+    githubRepo: "quocquan2705/wxoffice",
+    sha256:
+      "9A230A4B02F0A25F1FE6125F596D86893110E2558CB31B6CF24616A6F7FD7886",
+    virustotalUrl: "",
+    requirements: "Windows 10/11 (64-bit), chạy 100% offline không cần Microsoft Office",
+    features: [
+      "Mở, soạn thảo và lưu chuẩn Word (.docx), Excel (.xlsx), PowerPoint (.pptx) & PDF hoàn toàn offline",
+      "Plugin WX Giáo Viên: chèn Khung Đề Thi, Giáo án Công văn 5512, Khung Điểm & Lời phê chỉ bằng 1 click",
+      "Trộn đề trắc nghiệm tự động kèm sinh bảng đáp án ngay trong tài liệu + bảng ký hiệu Toán–Lý–Hóa nhanh",
+      "Plugin WX Tools: chuẩn hóa văn bản theo Nghị định 30/2020/NĐ-CP, đổi số tiền thành chữ tiếng Việt & tạo QR offline",
+      "Cài sẵn 6 mẫu chuẩn Việt Nam: Giáo án 5512, Sổ điểm học sinh, Slide bài giảng, Hợp đồng, Bảng chi tiêu, CV",
+    ],
+    changelog: [
+      {
+        version: "1.0.0",
+        date: "2026-12-27",
+        notes: [
+          "Phát hành bản cài đặt Windows 64-bit hoàn chỉnh (WXOffice-Setup-x64.exe)",
+          "Tích hợp sẵn Plugin WX Giáo Viên v2.5, Plugin WX Tools v2.0 và 6 mẫu tài liệu Việt Nam",
+        ],
+      },
+    ],
+    screenshots: [
+      {
+        src: "/screenshots/wxoffice-teacher.svg",
+        caption: "Soạn Giáo án CV 5512, trộn đề trắc nghiệm & chèn ký hiệu Toán–Lý–Hóa với Plugin WX Giáo Viên",
+      },
+      {
+        src: "/screenshots/wxoffice-spreadsheet.svg",
+        caption: "Sổ điểm xếp loại học sinh tự động & Plugin WX Tools chuẩn Nghị định 30/2020/NĐ-CP",
+      },
+      {
+        src: "/screenshots/wxoffice-templates.svg",
+        caption: "Trọn bộ 4 công cụ Word • Excel • PowerPoint • PDF kèm 6 mẫu tài liệu chuẩn Việt Nam cài sẵn",
+      },
+    ],
+    faq: [
+      {
+        q: "WXOffice có cần cài sẵn Microsoft Office hay mạng Internet không?",
+        a: "Không. WXOffice chạy độc lập 100% offline trên Windows 10/11 (64-bit), mở và lưu trực tiếp file .docx, .xlsx, .pptx và PDF.",
+      },
+      {
+        q: "Plugin WX Giáo Viên và WX Tools có phải cài thêm không?",
+        a: "Không cần. Cả 2 plugin cùng 6 mẫu chuẩn Việt Nam (Giáo án 5512, Sổ điểm học sinh, Slide bài giảng...) đều đã được đóng gói sẵn trong bộ cài đặt.",
+      },
+      {
+        q: "File soạn trên WXOffice gửi sang máy cài Microsoft Word/Excel có bị lỗi font không?",
+        a: "Không. WXOffice dùng chuẩn định dạng OOXML (.docx, .xlsx, .pptx) và font Times New Roman chuẩn Nghị định 30/2020/NĐ-CP nên mở trên Microsoft Office giữ nguyên bố cục.",
+      },
+    ],
+    relatedSlugs: ["classt", "converter-studio-pro", "personal-office"],
+    downloads: 0,
+    published: true,
+    updatedAt: "2026-12-27T05:00:00.000Z",
+  },
+  {
     slug: "classt",
     name: "ClassT",
     tagline: "Quản lí phòng máy tin học & trắc nghiệm AI qua mạng LAN",

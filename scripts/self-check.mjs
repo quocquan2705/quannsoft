@@ -22,9 +22,17 @@ assert.equal(verify(sign(Date.now() - 1000)), false, "Expired token must fail");
 
 // 2. Kiem tra 4 phan mem cot loi & Bo Office Ca Nhan da tich hop
 const siteCfg = fs.readFileSync(path.join(process.cwd(), "src", "config", "site.ts"), "utf8");
-for (const slug of ["classt", "boctham", "converter-studio-pro", "personal-office"]) {
+for (const slug of ["wxoffice", "classt", "boctham", "converter-studio-pro", "personal-office"]) {
   assert.ok(siteCfg.includes(`slug: "${slug}"`), `Missing default app: ${slug}`);
 }
+assert.ok(
+  fs.existsSync(path.join(process.cwd(), "public", "logos", "wxoffice.png")),
+  "WXOffice logo must exist",
+);
+assert.ok(
+  fs.existsSync(path.join(process.cwd(), "public", "screenshots", "wxoffice-teacher.svg")),
+  "WXOffice teacher screenshot must exist",
+);
 assert.ok(
   fs.existsSync(path.join(process.cwd(), "public", "office", "index.html")),
   "Personal Office web app must exist at public/office/index.html",

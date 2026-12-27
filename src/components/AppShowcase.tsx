@@ -26,6 +26,8 @@ import { AppLogo } from "@/components/AppLogo";
 import { QrShareModal } from "@/components/QrShareModal";
 
 const SPOTLIGHT_ACCENT: Record<string, string> = {
+  wxoffice:
+    "from-blue-600/25 via-sky-500/15 to-pink-500/25 border-sky-500/25",
   classt:
     "from-blue-600/25 via-indigo-500/15 to-pink-500/25 border-blue-500/25",
   boctham:
