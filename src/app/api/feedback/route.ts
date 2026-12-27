@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { addFeedback } from "@/lib/store";
 import type { FeedbackKind } from "@/lib/types";
 
 const ALLOWED_KINDS = new Set<FeedbackKind>(["bug", "feature", "question"]);
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit("feedback", req, 5, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Bạn gửi quá nhiều phản hồi liên tiếp. Vui lòng thử lại sau ít phút." },
+      { status: 429 },
+    );
+  }
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const senderName = String(body.senderName ?? "").trim();

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowRight, BookOpen, Lock, Moon, Search, Sun, X } from "lucide-react";
 import type { AppItem } from "@/lib/types";
 import { SITE } from "@/config/site";
 import { AppLogo } from "@/components/AppLogo";
@@ -83,6 +83,15 @@ export function Navbar({ apps }: { apps: AppItem[] }) {
                 Ctrl K
               </kbd>
             </button>
+
+            <Link
+              href="/huong-dan"
+              aria-label="Hướng dẫn và file mẫu"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white/90 text-xs font-semibold text-slate-700 shadow-xs transition duration-150 hover:border-blue-300 hover:text-blue-700 sm:h-10 sm:w-auto sm:px-3.5 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-sky-400/40 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Hướng dẫn</span>
+            </Link>
 
             <button
               type="button"

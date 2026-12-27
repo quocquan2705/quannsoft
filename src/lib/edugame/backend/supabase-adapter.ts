@@ -86,51 +86,72 @@ export const supabaseAdapter: GameBackend = {
 
   async createRoom({ quiz, mode, sessionType, durationSec }) {
     const sb = getClient();
-    await sb.from("quizzes").upsert({
-      id: quiz.id,
-      title: quiz.title,
-      subject: quiz.subject,
-      description: quiz.description,
-      teacher_token: getTeacherToken(),
-      questions: quiz.questions,
-      is_sample: Boolean(quiz.isSample),
-      updated_at: new Date().toISOString(),
+    const { error: quizErr } = await sb.rpc("upsert_quiz", {
+      p_id: quiz.id,
+      p_title: quiz.title,
+      p_subject: quiz.subject,
+      p_description: quiz.description,
+      p_teacher_token: getTeacherToken(),
+      p_questions: quiz.questions,
+      p_is_sample: Boolean(quiz.isSample),
     });
+    if (quizErr) throw new Error(quizErr.message || "Không thể lưu bộ câu hỏi trên Supabase.");
 
+    const id = generateId("room");
     const code = generateRoomCode();
     const hostToken = generateId("host");
     const now = new Date().toISOString();
-    const { data, error } = await sb
-      .from("rooms")
-      .insert({
-        id: generateId("room"),
-        code,
-        quiz_id: quiz.id,
-        quiz_title: quiz.title,
-        mode,
-        session_type: sessionType,
-        status: sessionType === "homework" ? "playing" : "lobby",
-        duration_sec: durationSec,
-        host_token: hostToken,
-        started_at: sessionType === "homework" ? now : null,
-      })
-      .select()
-      .single();
+    const status: RoomStatus = sessionType === "homework" ? "playing" : "lobby";
+    const startedAt = sessionType === "homework" ? now : null;
 
-    if (error || !data) throw new Error(error?.message || "Không thể tạo phòng trên Supabase.");
-    return mapRoom(data);
+    const { error } = await sb.from("rooms").insert({
+      id,
+      code,
+      quiz_id: quiz.id,
+      quiz_title: quiz.title,
+      mode,
+      session_type: sessionType,
+      status,
+      duration_sec: durationSec,
+      host_token: hostToken,
+      started_at: startedAt,
+    });
+
+    if (error) throw new Error(error.message || "Không thể tạo phòng trên Supabase.");
+    return {
+      id,
+      code,
+      quizId: quiz.id,
+      quizTitle: quiz.title,
+      mode,
+      sessionType,
+      status,
+      durationSec,
+      hostToken,
+      startedAt,
+      endedAt: null,
+      createdAt: now,
+    };
   },
 
   async getRoomSnapshot(code): Promise<RoomSnapshot | null> {
     const sb = getClient();
     const clean = code.trim().toUpperCase();
-    const { data: roomRow } = await sb.from("rooms").select("*").eq("code", clean).maybeSingle();
+    const { data: roomRow } = await sb
+      .from("rooms_public")
+      .select("*")
+      .eq("code", clean)
+      .maybeSingle();
     if (!roomRow) return null;
     const room = mapRoom(roomRow);
 
     const [{ data: quizRow }, { data: playerRows }, { data: logRows }] = await Promise.all([
       sb.from("quizzes").select("*").eq("id", room.quizId).maybeSingle(),
-      sb.from("room_players").select("*").eq("room_id", room.id).order("score", { ascending: false }),
+      sb
+        .from("room_players_public")
+        .select("*")
+        .eq("room_id", room.id)
+        .order("score", { ascending: false }),
       sb.from("answer_logs").select("*").eq("room_id", room.id),
     ]);
 
@@ -158,7 +179,7 @@ export const supabaseAdapter: GameBackend = {
   async listRecentRooms(): Promise<Room[]> {
     const sb = getClient();
     const { data } = await sb
-      .from("rooms")
+      .from("rooms_public")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(20);
@@ -204,7 +225,9 @@ export const supabaseAdapter: GameBackend = {
     });
     if (error || !data) throw new Error(error?.message || "Không cập nhật được trạng thái phòng.");
     const room = mapRoom(data as Record<string, unknown>);
-    await broadcastToRoom(clean, "room_update", { room });
+    const { hostToken: _omitted, ...publicRoom } = room;
+    void _omitted;
+    await broadcastToRoom(clean, "room_update", { room: publicRoom });
     return room;
   },
 

@@ -26,17 +26,40 @@ export async function PATCH(
       typeof body.liveUrl === "string" ? body.liveUrl.trim() : undefined;
     const virustotalUrl =
       typeof body.virustotalUrl === "string" ? body.virustotalUrl.trim() : undefined;
+    const demoVideoUrl =
+      typeof body.demoVideoUrl === "string" ? body.demoVideoUrl.trim() : undefined;
 
     if (
       (downloadUrl !== undefined && !isSafeUrl(downloadUrl)) ||
       (liveUrl !== undefined && !isSafeUrl(liveUrl)) ||
-      (virustotalUrl !== undefined && !isSafeUrl(virustotalUrl))
+      (virustotalUrl !== undefined && !isSafeUrl(virustotalUrl)) ||
+      (demoVideoUrl !== undefined && !isSafeUrl(demoVideoUrl))
     ) {
       return NextResponse.json(
         { error: "URL phải bắt đầu bằng https://, http:// hoặc /." },
         { status: 400 },
       );
     }
+
+    const features = Array.isArray(body.features)
+      ? body.features
+          .map((x) => String(x).trim())
+          .filter(Boolean)
+          .slice(0, 12)
+      : undefined;
+
+    const faq = Array.isArray(body.faq)
+      ? body.faq
+          .map((item) => {
+            const rec = item as { q?: unknown; a?: unknown };
+            return {
+              q: String(rec?.q ?? "").trim(),
+              a: String(rec?.a ?? "").trim(),
+            };
+          })
+          .filter((item) => item.q.length > 0 && item.a.length > 0)
+          .slice(0, 10)
+      : undefined;
 
     const updated = await updateApp(slug, {
       ...(typeof body.version === "string" ? { version: body.version.trim() } : {}),
@@ -51,6 +74,9 @@ export async function PATCH(
       ...(downloadUrl !== undefined ? { downloadUrl } : {}),
       ...(liveUrl !== undefined ? { liveUrl } : {}),
       ...(virustotalUrl !== undefined ? { virustotalUrl } : {}),
+      ...(demoVideoUrl !== undefined ? { demoVideoUrl } : {}),
+      ...(features !== undefined ? { features } : {}),
+      ...(faq !== undefined ? { faq } : {}),
     });
 
     if (!updated) {

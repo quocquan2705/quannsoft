@@ -11,6 +11,11 @@ export interface AppScreenshot {
   caption: string;
 }
 
+export interface AppFaq {
+  q: string;
+  a: string;
+}
+
 export interface AppItem {
   slug: string;
   name: string;
@@ -30,6 +35,8 @@ export interface AppItem {
   features: string[];
   screenshots?: AppScreenshot[];
   demoVideoUrl?: string;
+  faq?: AppFaq[];
+  relatedSlugs?: string[];
   changelog: ChangelogEntry[];
   downloads: number;
   published: boolean;
@@ -47,7 +54,19 @@ export interface FeedbackItem {
   kind: FeedbackKind;
   message: string;
   status: FeedbackStatus;
+  isPublic?: boolean;
+  votes?: number;
   createdAt: string;
+}
+
+export interface RoadmapItem {
+  id: string;
+  appSlug: string;
+  kind: FeedbackKind;
+  message: string;
+  status: FeedbackStatus;
+  votes: number;
+  isBuiltIn?: boolean;
 }
 
 export interface SiteSettings {

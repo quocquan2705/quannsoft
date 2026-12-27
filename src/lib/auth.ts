@@ -4,30 +4,38 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "quannsoft_admin_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
-// shortcut: fallback secret chi dung cho moi truong dev local; khi deploy production bat buoc dat ADMIN_SECRET + ADMIN_PASSWORD trong env
-function getSecret(): string {
-  return process.env.ADMIN_SECRET || "quannsoft-dev-secret-change-in-production";
+const IS_PROD = process.env.NODE_ENV === "production";
+
+function getSecret(): string | null {
+  if (process.env.ADMIN_SECRET) return process.env.ADMIN_SECRET;
+  return IS_PROD ? null : "quannsoft-dev-secret-change-in-production";
 }
 
-export function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || "quannsoft-admin";
+export function getAdminPassword(): string | null {
+  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
+  return IS_PROD ? null : "quannsoft-admin";
 }
 
 export function isUsingDefaultDevPassword(): boolean {
-  return !process.env.ADMIN_PASSWORD;
+  return !IS_PROD && !process.env.ADMIN_PASSWORD;
 }
 
 export function signSessionToken(expiresAt = Date.now() + SESSION_TTL_MS): string {
+  const secret = getSecret();
+  if (!secret) {
+    throw new Error("ADMIN_SECRET is required in production");
+  }
   const payload = String(expiresAt);
   const sig = crypto
-    .createHmac("sha256", getSecret())
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("hex");
   return `${payload}.${sig}`;
 }
 
 export function verifySessionToken(token: string | undefined): boolean {
-  if (!token) return false;
+  const secret = getSecret();
+  if (!token || !secret) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
   const [payload, providedSig] = parts;
@@ -35,7 +43,7 @@ export function verifySessionToken(token: string | undefined): boolean {
   if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
 
   const expectedSig = crypto
-    .createHmac("sha256", getSecret())
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("hex");
 
@@ -46,8 +54,10 @@ export function verifySessionToken(token: string | undefined): boolean {
 }
 
 export function verifyPassword(input: string): boolean {
+  const expected = getAdminPassword();
+  if (!expected) return false;
   const a = Buffer.from(input, "utf8");
-  const b = Buffer.from(getAdminPassword(), "utf8");
+  const b = Buffer.from(expected, "utf8");
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }

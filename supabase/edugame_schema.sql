@@ -79,27 +79,72 @@ alter table public.rooms enable row level security;
 alter table public.room_players enable row level security;
 alter table public.answer_logs enable row level security;
 
--- Chính sách đọc công khai cho lớp học (không yêu cầu đăng nhập tài khoản học sinh)
+-- Chính sách đọc/ghi an toàn cho lớp học (không lộ host_token, session_token; không cho sửa đề của giáo viên khác)
 drop policy if exists "quizzes_select_all" on public.quizzes;
 create policy "quizzes_select_all" on public.quizzes for select using (true);
 
 drop policy if exists "quizzes_insert_all" on public.quizzes;
-create policy "quizzes_insert_all" on public.quizzes for insert with check (true);
-
 drop policy if exists "quizzes_update_all" on public.quizzes;
-create policy "quizzes_update_all" on public.quizzes for update using (true);
 
 drop policy if exists "rooms_select_all" on public.rooms;
-create policy "rooms_select_all" on public.rooms for select using (true);
-
 drop policy if exists "rooms_insert_all" on public.rooms;
 create policy "rooms_insert_all" on public.rooms for insert with check (true);
 
 drop policy if exists "room_players_select_all" on public.room_players;
-create policy "room_players_select_all" on public.room_players for select using (true);
 
 drop policy if exists "answer_logs_select_all" on public.answer_logs;
 create policy "answer_logs_select_all" on public.answer_logs for select using (true);
+
+-- View công khai ẩn host_token & session_token khỏi client
+create or replace view public.rooms_public as
+select
+  id, code, quiz_id, quiz_title, mode, session_type,
+  status, duration_sec, started_at, ended_at, created_at
+from public.rooms;
+
+create or replace view public.room_players_public as
+select
+  id, room_id, name, class_name, score, correct_count,
+  wrong_count, streak, is_kicked, status, joined_at, updated_at
+from public.room_players;
+
+grant select on public.rooms_public to anon, authenticated;
+grant select on public.room_players_public to anon, authenticated;
+
+-- Lưu / cập nhật bộ đề an toàn (kiểm tra teacher_token nếu bộ đề đã tồn tại)
+create or replace function public.upsert_quiz(
+  p_id text,
+  p_title text,
+  p_subject text,
+  p_description text,
+  p_teacher_token text,
+  p_questions jsonb,
+  p_is_sample boolean default false
+)
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_existing_token text;
+begin
+  select teacher_token into v_existing_token from public.quizzes where id = p_id;
+  if not found then
+    insert into public.quizzes (id, title, subject, description, teacher_token, questions, is_sample, updated_at)
+    values (p_id, p_title, p_subject, p_description, p_teacher_token, p_questions, p_is_sample, now());
+  elsif v_existing_token = '' or v_existing_token = p_teacher_token then
+    update public.quizzes
+    set
+      title = p_title,
+      subject = p_subject,
+      description = p_description,
+      questions = p_questions,
+      is_sample = p_is_sample,
+      updated_at = now()
+    where id = p_id;
+  end if;
+end;
+$$;
 
 -- =====================================================================
 -- RPC FUNCTIONS (SECURITY DEFINER) — Validate & chống gian lận cơ bản
@@ -392,6 +437,20 @@ begin
 end;
 $$;
 
+-- Cấp quyền cho role anon / authenticated (bắt buộc với khóa sb_publishable_...)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.quizzes to anon, authenticated;
+grant select, insert on public.rooms to anon, authenticated;
+grant select on public.room_players to anon, authenticated;
+grant select on public.answer_logs to anon, authenticated;
+grant execute on function public.join_room(text, text, text, text) to anon, authenticated;
+grant execute on function public.update_room_status(text, text, text) to anon, authenticated;
+grant execute on function public.kick_player(text, text, text) to anon, authenticated;
+grant execute on function public.submit_game_answer(text, text, text, text, int, text) to anon, authenticated;
+grant execute on function public.resolve_treasure_chest(text, text, text, text, text) to anon, authenticated;
+grant execute on function public.award_game_points(text, text, text, int) to anon, authenticated;
+grant execute on function public.submit_homework_finish(text, text, text, int) to anon, authenticated;
+
 -- Nộp kết quả bài tập về nhà (Thủ Thành Tri Thức / Chơi cá nhân)
 create or replace function public.submit_homework_finish(
   p_code text,
@@ -422,3 +481,17 @@ begin
   return v_player;
 end;
 $$;
+
+-- Cấp quyền cho role anon / authenticated (bắt buộc với khóa sb_publishable_...)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.quizzes to anon, authenticated;
+grant select, insert on public.rooms to anon, authenticated;
+grant select on public.room_players to anon, authenticated;
+grant select on public.answer_logs to anon, authenticated;
+grant execute on function public.join_room(text, text, text, text) to anon, authenticated;
+grant execute on function public.update_room_status(text, text, text) to anon, authenticated;
+grant execute on function public.kick_player(text, text, text) to anon, authenticated;
+grant execute on function public.submit_game_answer(text, text, text, text, int, text) to anon, authenticated;
+grant execute on function public.resolve_treasure_chest(text, text, text, text, text) to anon, authenticated;
+grant execute on function public.award_game_points(text, text, text, int) to anon, authenticated;
+grant execute on function public.submit_homework_finish(text, text, text, int) to anon, authenticated;

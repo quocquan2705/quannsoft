@@ -24,8 +24,21 @@ export async function GET(
     await incrementAppDownload(slug);
   }
 
-  const targetUrl = app.downloadUrl || app.liveUrl;
-  if (!targetUrl) {
+  const cookieOpts = {
+    maxAge: 60,
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+  };
+
+  const targetUrl = (app.downloadUrl || app.liveUrl).trim();
+  const isSafeTarget =
+    targetUrl.startsWith("https://") ||
+    targetUrl.startsWith("http://") ||
+    (targetUrl.startsWith("/") && !targetUrl.startsWith("//"));
+
+  if (!targetUrl || !isSafeTarget) {
     const res = NextResponse.json(
       {
         message:
@@ -36,7 +49,7 @@ export async function GET(
       { status: 200 },
     );
     if (!alreadyCounted) {
-      res.cookies.set(cooldownKey, "1", { maxAge: 60, path: "/", httpOnly: true });
+      res.cookies.set(cooldownKey, "1", cookieOpts);
     }
     return res;
   }
@@ -47,7 +60,7 @@ export async function GET(
 
   const res = NextResponse.redirect(destination, { status: 302 });
   if (!alreadyCounted) {
-    res.cookies.set(cooldownKey, "1", { maxAge: 60, path: "/", httpOnly: true });
+    res.cookies.set(cooldownKey, "1", cookieOpts);
   }
   return res;
 }

@@ -275,7 +275,11 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                 </div>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div
+                className={`grid gap-2 sm:grid-cols-2 ${
+                  apps.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+                }`}
+              >
                 {apps.map((app, idx) => {
                   const active = idx === spotlightIndex;
                   return (
@@ -296,7 +300,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                             {app.name}
                           </div>
                           <div className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                            v{app.version} • {app.platform}
+                            v{app.version} • {app.category === "webapp" ? "Web App" : "Windows"}
                           </div>
                         </div>
                       </div>
@@ -531,10 +535,14 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
           </div>
         ) : viewMode === "grid" ? (
           <div className="mt-5 grid gap-5 md:grid-cols-2">
-            {visible.map((app) => (
+            {visible.map((app, idx) => {
+              const spanFull = visible.length > 1 && visible.length % 2 === 1 && idx === visible.length - 1;
+              return (
               <article
                 key={app.slug}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-600/10 dark:border-white/10 dark:bg-[#0B1120]/90 dark:hover:border-sky-400/40 dark:hover:shadow-sky-500/10"
+                className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-600/10 dark:border-white/10 dark:bg-[#0B1120]/90 dark:hover:border-sky-400/40 dark:hover:shadow-sky-500/10 ${
+                  spanFull ? "md:col-span-2" : ""
+                }`}
               >
                 <div
                   aria-hidden="true"
@@ -562,7 +570,7 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                         )}
                       </div>
 
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                         {app.tagline}
                       </p>
 
@@ -658,7 +666,8 @@ export function AppShowcase({ apps }: { apps: AppItem[] }) {
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="mt-5 space-y-2.5">

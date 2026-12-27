@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { deleteFeedback, updateFeedbackStatus } from "@/lib/store";
+import { deleteFeedback, updateFeedback } from "@/lib/store";
 import type { FeedbackStatus } from "@/lib/types";
 
 const ALLOWED_STATUS = new Set<FeedbackStatus>(["new", "in_progress", "done"]);
@@ -14,12 +14,26 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  const body = (await req.json()) as { status?: FeedbackStatus };
-  if (!body.status || !ALLOWED_STATUS.has(body.status)) {
-    return NextResponse.json({ error: "Trạng thái không hợp lệ." }, { status: 400 });
+  const body = (await req.json()) as {
+    status?: FeedbackStatus;
+    isPublic?: boolean;
+  };
+
+  const patch: { status?: FeedbackStatus; isPublic?: boolean } = {};
+  if (body.status !== undefined) {
+    if (!ALLOWED_STATUS.has(body.status)) {
+      return NextResponse.json({ error: "Trạng thái không hợp lệ." }, { status: 400 });
+    }
+    patch.status = body.status;
+  }
+  if (typeof body.isPublic === "boolean") {
+    patch.isPublic = body.isPublic;
+  }
+  if (Object.keys(patch).length === 0) {
+    return NextResponse.json({ error: "Không có dữ liệu cập nhật." }, { status: 400 });
   }
 
-  const updated = await updateFeedbackStatus(id, body.status);
+  const updated = await updateFeedback(id, patch);
   if (!updated) {
     return NextResponse.json({ error: "Không tìm thấy phản hồi." }, { status: 404 });
   }

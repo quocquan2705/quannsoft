@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   Database,
   Download,
+  Eye,
+  EyeOff,
   Inbox,
   Lock,
   LogOut,
@@ -15,6 +17,7 @@ import {
   Package,
   RefreshCw,
   Save,
+  ThumbsUp,
   Trash2,
 } from "lucide-react";
 import type {
@@ -54,6 +57,8 @@ export function AdminDashboard({
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<AppItem>>({});
+  const [featuresText, setFeaturesText] = useState("");
+  const [faqText, setFaqText] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [announcementActive, setAnnouncementActive] = useState(false);
 
@@ -127,15 +132,34 @@ export function AdminDashboard({
       githubRepo: app.githubRepo,
       sha256: app.sha256,
       virustotalUrl: app.virustotalUrl,
+      demoVideoUrl: app.demoVideoUrl ?? "",
       published: app.published,
     });
+    setFeaturesText((app.features ?? []).join("\n"));
+    setFaqText((app.faq ?? []).map((f) => `${f.q} | ${f.a}`).join("\n"));
   };
 
   const saveApp = async (slug: string) => {
+    const parsedFeatures = featuresText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const parsedFaq = faqText
+      .split(/\r?\n/)
+      .map((l) => {
+        const [q, ...rest] = l.split("|");
+        return { q: (q ?? "").trim(), a: rest.join("|").trim() };
+      })
+      .filter((item) => item.q.length > 0 && item.a.length > 0);
+
     const res = await fetch(`/api/admin/apps/${slug}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(draft),
+      body: JSON.stringify({
+        ...draft,
+        features: parsedFeatures,
+        faq: parsedFaq,
+      }),
     });
     const json = (await res.json()) as { error?: string };
     if (!res.ok) {
@@ -168,6 +192,18 @@ export function AdminDashboard({
     });
     if (res.ok) {
       showToast("Đã cập nhật trạng thái.");
+      await fetchOverview();
+    }
+  };
+
+  const toggleFbPublic = async (id: string, isPublic: boolean) => {
+    const res = await fetch(`/api/admin/feedback/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublic }),
+    });
+    if (res.ok) {
+      showToast(isPublic ? "Đã hiển thị lên Lộ trình công khai." : "Đã ẩn khỏi Lộ trình công khai.");
       await fetchOverview();
     }
   };
@@ -576,6 +612,40 @@ export function AdminDashboard({
                           className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 font-mono dark:border-zinc-700 dark:bg-zinc-950"
                         />
                       </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Link Video Demo YouTube (tùy chọn)
+                        </label>
+                        <input
+                          value={draft.demoVideoUrl ?? ""}
+                          onChange={(e) => setDraft({ ...draft, demoVideoUrl: e.target.value })}
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Tính năng nổi bật (mỗi dòng 1 mục)
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={featuresText}
+                          onChange={(e) => setFeaturesText(e.target.value)}
+                          className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block font-semibold text-zinc-600 dark:text-zinc-400">
+                          Câu hỏi thường gặp FAQ (mỗi dòng: Câu hỏi | Trả lời)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={faqText}
+                          onChange={(e) => setFaqText(e.target.value)}
+                          placeholder="Có cần Internet không? | Chạy 100% offline trên máy."
+                          className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        />
+                      </div>
 
                       <div className="flex items-center justify-between pt-2 sm:col-span-2">
                         <label className="flex items-center gap-2 font-semibold text-zinc-700 dark:text-zinc-300">
@@ -644,7 +714,30 @@ export function AdminDashboard({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void toggleFbPublic(item.id, !item.isPublic)}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                          item.isPublic
+                            ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-700 dark:bg-teal-950/60 dark:text-teal-300"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                        }`}
+                        title="Bật/tắt hiển thị trên Lộ trình công khai ngoài trang chủ"
+                      >
+                        {item.isPublic ? (
+                          <Eye className="h-3.5 w-3.5" />
+                        ) : (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        )}
+                        <span>{item.isPublic ? "Công khai" : "Ẩn"}</span>
+                        {item.isPublic && (
+                          <span className="inline-flex items-center gap-0.5 font-mono text-[11px]">
+                            <ThumbsUp className="h-3 w-3" />
+                            {item.votes ?? 0}
+                          </span>
+                        )}
+                      </button>
                       <select
                         aria-label="Trạng thái phản hồi"
                         value={item.status}

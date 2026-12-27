@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Maximize2, Monitor, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Monitor, Play, X } from "lucide-react";
 import type { AppScreenshot } from "@/lib/types";
 
 function extractYoutubeId(url?: string): string | null {
@@ -26,14 +26,22 @@ export function AppScreenshotGallery({
   const [playingVideo, setPlayingVideo] = useState(false);
   const ytId = extractYoutubeId(demoVideoUrl);
 
+  const count = screenshots?.length ?? 0;
+  const step = (dir: -1 | 1) => {
+    if (count <= 1) return;
+    setActiveIdx((prev) => (prev + dir + count) % count);
+  };
+
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxOpen(false);
+      else if (e.key === "ArrowLeft") setActiveIdx((prev) => (count > 1 ? (prev - 1 + count) % count : prev));
+      else if (e.key === "ArrowRight") setActiveIdx((prev) => (count > 1 ? (prev + 1) % count : prev));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen]);
+  }, [lightboxOpen, count]);
 
   if ((!screenshots || screenshots.length === 0) && !ytId) return null;
   const current = screenshots?.[activeIdx] ?? screenshots?.[0];
@@ -55,26 +63,50 @@ export function AppScreenshotGallery({
               </span>
               <span className="ml-1 inline-flex items-center gap-1.5 truncate text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <Monitor className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-sky-400" />
-                <span className="truncate">Ảnh giao diện thực tế</span>
+                <span className="truncate">
+                  Ảnh giao diện thực tế{count > 1 ? ` (${activeIdx + 1}/${count})` : ""}
+                </span>
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
-            >
-              <Maximize2 className="h-3 w-3" />
-              Phóng to
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {count > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    aria-label="Ảnh trước"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-blue-400 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    aria-label="Ảnh tiếp theo"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-blue-400 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
+              >
+                <Maximize2 className="h-3 w-3" />
+                Phóng to
+              </button>
+            </div>
           </div>
 
-          {/* Main clickable screenshot */}
+          {/* Main clickable screenshot (fixed 16:10 prevents CLS on thumbnail switch) */}
           <div className="bg-slate-100/80 p-3 sm:p-4 dark:bg-black/30">
             <button
               type="button"
               onClick={() => setLightboxOpen(true)}
-              className="group relative block w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-950/5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10"
+              className="group relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-950/90 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10"
               aria-label={`Phóng to ảnh: ${current.caption}`}
             >
               <img
@@ -84,7 +116,7 @@ export function AppScreenshotGallery({
                 height={875}
                 loading="eager"
                 decoding="async"
-                className="h-auto w-full object-cover transition duration-300 group-hover:scale-[1.01]"
+                className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.01]"
               />
             </button>
             <p className="mt-2.5 text-center text-xs text-slate-600 dark:text-slate-400">

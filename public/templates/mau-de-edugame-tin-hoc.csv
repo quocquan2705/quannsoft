@@ -1,0 +1,6 @@
+﻿CauHoi,DapAnA,DapAnB,DapAnC,DapAnD,DapAnDung,GiaiThich
+Giao thức nào dùng để truyền tải trang web có mã hóa an toàn?,HTTP,HTTPS,FTP,SMTP,B,HTTPS sử dụng TLS/SSL để mã hóa dữ liệu truyền giữa trình duyệt và máy chủ.
+Thiết bị nào kết nối nhiều máy tính trong cùng một phòng máy LAN?,Switch,Bàn phím,Máy in,Loa,A,Switch kết nối các máy trạm trong mạng nội bộ LAN.
+Đơn vị cơ bản nhỏ nhất biểu diễn thông tin trong máy tính là gì?,Byte,Bit,KB,MB,B,1 Bit nhận giá trị 0 hoặc 1; 8 Bit tạo thành 1 Byte.
+Địa chỉ IP nào thường dùng cho mạng nội bộ (LAN)?,192.168.1.10,8.8.8.8,1.1.1.1,142.250.1.1,A,Dải 192.168.x.x là dải IP riêng (Private IP) cho mạng LAN.
+Phím tắt nào dùng để sao chép văn bản trên Windows?,Ctrl + V,Ctrl + X,Ctrl + C,Ctrl + Z,C,Ctrl + C là lệnh Copy (sao chép).

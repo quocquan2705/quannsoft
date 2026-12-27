@@ -1,14 +1,19 @@
 import { SITE } from "@/config/site";
-import { getPublishedApps, getStoreData } from "@/lib/store";
+import { getPublicRoadmap, getPublishedApps, getStoreData } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { AppShowcase } from "@/components/AppShowcase";
+import { RoadmapStrip } from "@/components/RoadmapStrip";
 import { SupportStrip } from "@/components/SupportStrip";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [apps, store] = await Promise.all([getPublishedApps(), getStoreData()]);
+  const [apps, store, roadmap] = await Promise.all([
+    getPublishedApps(),
+    getStoreData(),
+    getPublicRoadmap(),
+  ]);
   const baseUrl = SITE.url.replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
@@ -40,6 +45,7 @@ export default async function HomePage() {
 
       <main className="flex-1">
         <AppShowcase apps={apps} />
+        <RoadmapStrip initialItems={roadmap} apps={apps} />
         <SupportStrip apps={apps} />
       </main>
 

@@ -10,7 +10,10 @@ export function SiteFooter() {
           <strong className="text-slate-800 dark:text-slate-200">{SITE.name}</strong> —{" "}
           {SITE.author}
         </span>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href="/huong-dan" className="hover:text-blue-600 dark:hover:text-sky-400">
+            Hướng dẫn & File mẫu
+          </Link>
           <span>Zalo: {SITE.zaloContact}</span>
           <Link href="/admin" className="hover:text-blue-600 dark:hover:text-sky-400">
             Quản trị

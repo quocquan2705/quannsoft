@@ -5,9 +5,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createInitialStore } from "@/config/site";
 import type {
   AppItem,
+  ChangelogEntry,
   FeedbackItem,
   FeedbackKind,
   FeedbackStatus,
+  RoadmapItem,
   SiteSettings,
   StoreData,
 } from "@/lib/types";
@@ -48,11 +50,17 @@ function hydrateAppDefaults(item: AppItem, defaultsBySlug: Map<string, AppItem>)
   if (!merged.sha256 && def.sha256) {
     merged.sha256 = def.sha256;
   }
-  if ((!merged.screenshots || merged.screenshots.length === 0) && def.screenshots?.length) {
+  if (def.screenshots && def.screenshots.length > (merged.screenshots?.length ?? 0)) {
     merged.screenshots = def.screenshots;
   }
   if (def.features.length > merged.features.length && merged.features.length <= 4) {
     merged.features = def.features;
+  }
+  if ((!merged.faq || merged.faq.length === 0) && def.faq?.length) {
+    merged.faq = def.faq;
+  }
+  if ((!merged.relatedSlugs || merged.relatedSlugs.length === 0) && def.relatedSlugs?.length) {
+    merged.relatedSlugs = def.relatedSlugs;
   }
   return merged;
 }
@@ -106,6 +114,8 @@ function rowToApp(r: Record<string, unknown>): AppItem {
     virustotalUrl: String(r.virustotal_url ?? ""),
     requirements: String(r.requirements ?? ""),
     features: Array.isArray(r.features) ? (r.features as string[]) : [],
+    demoVideoUrl: String(r.demo_video_url ?? ""),
+    faq: Array.isArray(r.faq) ? (r.faq as AppItem["faq"]) : [],
     changelog: Array.isArray(r.changelog) ? (r.changelog as AppItem["changelog"]) : [],
     downloads: Number(r.downloads ?? 0),
     published: Boolean(r.published),
@@ -147,14 +157,40 @@ function rowToFeedback(r: Record<string, unknown>): FeedbackItem {
     kind: r.kind as FeedbackKind,
     message: String(r.message),
     status: r.status as FeedbackStatus,
+    isPublic: Boolean(r.is_public),
+    votes: Number(r.votes ?? 0),
     createdAt: String(r.created_at),
   };
 }
 
-// --- GitHub Releases sync (cache 1 gio cho luot tai + 5 phut cho latest release) ---
+// --- GitHub Releases auto-sync (cache 1 gio de tranh rate-limit) ---
+export function parseReleaseNotes(body?: string): { sha256?: string; notes: string[] } {
+  if (!body) return { notes: [] };
+  const shaMatch = body.match(/\b([A-Fa-f0-9]{64})\b/);
+  const notes = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^[-*•]\s+/.test(l))
+    .map((l) => l.replace(/^[-*•]\s+/, "").trim())
+    .filter((l) => l.length > 0 && !/^[A-Fa-f0-9]{64}$/.test(l))
+    .slice(0, 6);
+  return {
+    sha256: shaMatch ? shaMatch[1].toUpperCase() : undefined,
+    notes,
+  };
+}
+
 const releaseCache = new Map<
   string,
-  { expiresAt: number; version?: string; downloadUrl?: string; fileSize?: string; downloads?: number }
+  {
+    expiresAt: number;
+    version?: string;
+    downloadUrl?: string;
+    fileSize?: string;
+    downloads?: number;
+    sha256?: string;
+    latestChangelog?: ChangelogEntry;
+  }
 >();
 
 const tagDownloadsCache = new Map<
@@ -204,6 +240,15 @@ async function getGithubAssetDownloads(downloadUrl: string): Promise<number> {
   }
 }
 
+function mergeChangelog(
+  existing: ChangelogEntry[],
+  latest?: ChangelogEntry,
+): ChangelogEntry[] {
+  if (!latest || latest.notes.length === 0) return existing;
+  if (existing.some((c) => c.version === latest.version)) return existing;
+  return [latest, ...existing].slice(0, 5);
+}
+
 export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
   let enriched = app;
 
@@ -215,7 +260,9 @@ export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
         version: cached.version || app.version,
         downloadUrl: cached.downloadUrl || app.downloadUrl,
         fileSize: cached.fileSize || app.fileSize,
+        sha256: cached.sha256 || app.sha256,
         downloads: Math.max(app.downloads, cached.downloads ?? 0),
+        changelog: mergeChangelog(app.changelog, cached.latestChangelog),
       };
     } else {
       try {
@@ -228,11 +275,13 @@ export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
         }
         const res = await fetch(
           `https://api.github.com/repos/${app.githubRepo}/releases/latest`,
-          { headers, next: { revalidate: 300 } },
+          { headers, next: { revalidate: 3600 } },
         );
         if (res.ok) {
           const json = (await res.json()) as {
             tag_name?: string;
+            body?: string;
+            published_at?: string;
             assets?: Array<{
               name: string;
               browser_download_url: string;
@@ -248,13 +297,24 @@ export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
             ? `${(asset.size / (1024 * 1024)).toFixed(1)} MB`
             : undefined;
           const downloads = Number(asset?.download_count ?? 0);
+          const parsed = parseReleaseNotes(json.body);
+          const latestChangelog: ChangelogEntry | undefined =
+            version && parsed.notes.length > 0
+              ? {
+                  version,
+                  date: (json.published_at ?? new Date().toISOString()).slice(0, 10),
+                  notes: parsed.notes,
+                }
+              : undefined;
 
           releaseCache.set(app.githubRepo, {
-            expiresAt: Date.now() + 5 * 60 * 1000,
+            expiresAt: Date.now() + 60 * 60 * 1000,
             version,
             downloadUrl: asset?.browser_download_url,
             fileSize,
             downloads,
+            sha256: parsed.sha256,
+            latestChangelog,
           });
 
           enriched = {
@@ -262,7 +322,9 @@ export async function enrichWithGithubRelease(app: AppItem): Promise<AppItem> {
             version: version || app.version,
             downloadUrl: asset?.browser_download_url || app.downloadUrl,
             fileSize: fileSize || app.fileSize,
+            sha256: parsed.sha256 || app.sha256,
             downloads: Math.max(app.downloads, downloads),
+            changelog: mergeChangelog(app.changelog, latestChangelog),
           };
         }
       } catch {
@@ -366,12 +428,18 @@ export async function updateApp(
       | "githubRepo"
       | "sha256"
       | "virustotalUrl"
+      | "demoVideoUrl"
+      | "features"
+      | "faq"
       | "published"
       | "tagline"
     >
   >,
 ): Promise<AppItem | null> {
   const now = new Date().toISOString();
+  if (patch.githubRepo) {
+    releaseCache.delete(patch.githubRepo);
+  }
   if (getStorageMode() === "local") {
     const data = await readLocalStore();
     const idx = data.apps.findIndex((a) => a.slug === slug);
@@ -385,9 +453,19 @@ export async function updateApp(
   const existing = await getAppBySlug(slug);
   if (!existing) return null;
   const merged: AppItem = { ...existing, ...patch, updatedAt: now };
-  const { error } = await sb
+  const row = {
+    ...appToRow(merged),
+    ...(merged.demoVideoUrl !== undefined ? { demo_video_url: merged.demoVideoUrl } : {}),
+    ...(merged.faq !== undefined ? { faq: merged.faq } : {}),
+  };
+  let { error } = await sb
     .from("apps")
-    .upsert(appToRow(merged), { onConflict: "slug" });
+    .upsert(row, { onConflict: "slug" });
+  if (error && /column/i.test(error.message)) {
+    ({ error } = await sb
+      .from("apps")
+      .upsert(appToRow(merged), { onConflict: "slug" }));
+  }
   if (error) throw new Error(error.message);
   return merged;
 }
@@ -434,28 +512,115 @@ export async function addFeedback(input: {
   return rowToFeedback(data as Record<string, unknown>);
 }
 
-export async function updateFeedbackStatus(
+const DEFAULT_ROADMAP: RoadmapItem[] = [
+  {
+    id: "builtin-edugame-sprites",
+    appSlug: "edugame",
+    kind: "feature",
+    message: "Nâng cấp 16 chế độ chơi & đồ họa nhân vật minh họa mới cho QuannSoft EduGame",
+    status: "done",
+    votes: 18,
+    isBuiltIn: true,
+  },
+  {
+    id: "builtin-classt-sync",
+    appSlug: "classt",
+    kind: "feature",
+    message: "Xuất bộ đề trắc nghiệm AI từ ClassT sang chơi trực tiếp trên QuannSoft EduGame",
+    status: "in_progress",
+    votes: 14,
+    isBuiltIn: true,
+  },
+  {
+    id: "builtin-edugame-cloud-bank",
+    appSlug: "edugame",
+    kind: "feature",
+    message: "Kho bộ đề cộng đồng chia sẻ miễn phí theo môn học (Tin học, Tiếng Anh, Toán, Sử...)",
+    status: "new",
+    votes: 11,
+    isBuiltIn: true,
+  },
+];
+
+export async function getPublicRoadmap(): Promise<RoadmapItem[]> {
+  const { feedback } = await getStoreData();
+  const approved: RoadmapItem[] = feedback
+    .filter((f) => Boolean(f.isPublic))
+    .sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0))
+    .slice(0, 6)
+    .map((f) => ({
+      id: f.id,
+      appSlug: f.appSlug,
+      kind: f.kind,
+      message: f.message,
+      status: f.status,
+      votes: f.votes ?? 0,
+    }));
+
+  return approved.length > 0 ? approved : DEFAULT_ROADMAP;
+}
+
+export async function updateFeedback(
   id: string,
-  status: FeedbackStatus,
+  patch: { status?: FeedbackStatus; isPublic?: boolean },
 ): Promise<FeedbackItem | null> {
   if (getStorageMode() === "local") {
     const data = await readLocalStore();
     const target = data.feedback.find((f) => f.id === id);
     if (!target) return null;
-    target.status = status;
+    if (patch.status !== undefined) target.status = patch.status;
+    if (patch.isPublic !== undefined) target.isPublic = patch.isPublic;
     await writeLocalStore(data);
     return target;
   }
 
   const sb = getSupabase();
+  const rowPatch: Record<string, unknown> = {};
+  if (patch.status !== undefined) rowPatch.status = patch.status;
+  if (patch.isPublic !== undefined) rowPatch.is_public = patch.isPublic;
+
   const { data, error } = await sb
     .from("feedback")
-    .update({ status })
+    .update(rowPatch)
     .eq("id", id)
     .select("*")
     .maybeSingle();
   if (error) throw error;
   return data ? rowToFeedback(data as Record<string, unknown>) : null;
+}
+
+export async function upvoteFeedback(id: string): Promise<number | null> {
+  if (getStorageMode() === "local") {
+    const data = await readLocalStore();
+    const target = data.feedback.find((f) => f.id === id && f.isPublic);
+    if (!target) return null;
+    target.votes = (target.votes ?? 0) + 1;
+    await writeLocalStore(data);
+    return target.votes;
+  }
+
+  const sb = getSupabase();
+  const { data: rpcVal, error: rpcErr } = await sb.rpc("increment_feedback_vote", {
+    target_id: id,
+  });
+  if (!rpcErr && typeof rpcVal === "number" && rpcVal > 0) {
+    return rpcVal;
+  }
+
+  // Fallback if SQL RPC has not been created yet
+  const { data: existing } = await sb
+    .from("feedback")
+    .select("votes, is_public")
+    .eq("id", id)
+    .maybeSingle();
+  if (!existing || !existing.is_public) return null;
+  const nextVotes = Number(existing.votes ?? 0) + 1;
+  const { error } = await sb
+    .from("feedback")
+    .update({ votes: nextVotes })
+    .eq("id", id);
+  if (error) return null;
+  return nextVotes;
 }
 
 export async function deleteFeedback(id: string): Promise<boolean> {

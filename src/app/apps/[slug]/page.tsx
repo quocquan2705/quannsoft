@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Check,
+  ChevronDown,
   Code2,
   Download,
   ExternalLink,
+  HelpCircle,
   History,
+  Layers,
   ShieldCheck,
   Terminal,
 } from "lucide-react";
@@ -17,6 +21,7 @@ import { Navbar } from "@/components/Navbar";
 import { CopyHashButton } from "@/components/CopyHashButton";
 import { AppLogo } from "@/components/AppLogo";
 import { AppScreenshotGallery } from "@/components/AppScreenshotGallery";
+import { ShareAppButton } from "@/components/ShareAppButton";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const revalidate = 60;
@@ -92,12 +97,38 @@ export default async function AppDetailPage({
     ...(app.downloadUrl ? { downloadUrl: app.downloadUrl } : {}),
   };
 
+  const relatedApps = (app.relatedSlugs ?? [])
+    .map((s) => apps.find((a) => a.slug === s))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+  const faqJsonLd =
+    app.faq && app.faq.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: app.faq.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.a,
+            },
+          })),
+        }
+      : null;
+
   return (
     <div className="studio-backdrop flex min-h-screen flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       <Navbar apps={apps} />
 
@@ -134,7 +165,12 @@ export default async function AppDetailPage({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <ShareAppButton
+              title={`${app.name} v${app.version} — ${SITE.name}`}
+              text={app.tagline}
+              path={`/apps/${app.slug}`}
+            />
             {app.liveUrl ? (
               <a
                 href={`/api/download/${app.slug}`}
@@ -178,17 +214,50 @@ export default async function AppDetailPage({
                 Tính năng nổi bật
               </h3>
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {app.features.map((feat) => (
-                  <li
-                    key={feat}
-                    className="flex items-start gap-2.5 rounded-xl border border-slate-200/75 bg-slate-50/75 p-3 text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-white/[0.03] dark:text-slate-300"
-                  >
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
+                {app.features.map((feat, idx) => {
+                  const spanLast =
+                    app.features.length % 2 === 1 && idx === app.features.length - 1;
+                  return (
+                    <li
+                      key={feat}
+                      className={`flex items-start gap-2.5 rounded-xl border border-slate-200/75 bg-slate-50/75 p-3 text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-white/[0.03] dark:text-slate-300 ${
+                        spanLast ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-sky-400" />
+                      <span>{feat}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
+
+            {app.faq && app.faq.length > 0 && (
+              <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
+                <div className="flex items-center gap-2">
+                  <HelpCircle className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+                  <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
+                    Câu hỏi thường gặp
+                  </h2>
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {app.faq.map((item) => (
+                    <details
+                      key={item.q}
+                      className="group rounded-xl border border-slate-200/80 bg-slate-50/75 px-4 py-3 dark:border-white/8 dark:bg-white/[0.03]"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-slate-900 dark:text-white">
+                        <span>{item.q}</span>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+                      </summary>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {item.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <div className="flex items-center gap-2">
@@ -219,10 +288,10 @@ export default async function AppDetailPage({
           </div>
 
           {/* Specs & Verification */}
-          <aside className="space-y-4">
+          <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90">
               <h2 className="font-display text-xs font-bold text-slate-950 dark:text-white">
-                Thông tin tệp
+                {isWebApp ? "Thông tin ứng dụng" : "Thông tin tệp"}
               </h2>
               <dl className="mt-3.5 space-y-2.5 text-xs">
                 <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-white/8">
@@ -232,14 +301,14 @@ export default async function AppDetailPage({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-white/8">
-                  <dt className="text-slate-500">Dung lượng</dt>
+                  <dt className="text-slate-500">{isWebApp ? "Hình thức" : "Dung lượng"}</dt>
                   <dd className="font-mono font-semibold text-slate-900 dark:text-white">
-                    {app.fileSize}
+                    {isWebApp ? "Trình duyệt (Web App)" : app.fileSize}
                   </dd>
                 </div>
                 {app.downloads > 0 && (
                   <div className="flex justify-between gap-2 border-b border-slate-100 pb-2 dark:border-white/8">
-                    <dt className="text-slate-500">Lượt tải</dt>
+                    <dt className="text-slate-500">{isWebApp ? "Lượt mở" : "Lượt tải"}</dt>
                     <dd className="font-mono font-semibold text-blue-600 dark:text-sky-400">
                       {app.downloads.toLocaleString("vi-VN")}
                     </dd>
@@ -286,7 +355,7 @@ export default async function AppDetailPage({
                           </span>
                           <CopyHashButton value={psVerifyCmd} />
                         </div>
-                        <code className="mt-1 block break-all rounded-xl bg-slate-100 p-2 font-mono text-[10px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                        <code className="mt-1 block overflow-x-auto whitespace-nowrap rounded-xl bg-slate-100 p-2 font-mono text-[10px] text-slate-700 dark:bg-white/5 dark:text-slate-300">
                           {psVerifyCmd}
                         </code>
                       </div>
@@ -322,6 +391,47 @@ export default async function AppDetailPage({
             </div>
           </aside>
         </div>
+
+        {relatedApps.length > 0 && (
+          <section
+            aria-label="Phần mềm dùng kèm hiệu quả"
+            className="mt-8 rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0E1525]/90"
+          >
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+              <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
+                Dùng kèm hiệu quả trong hệ sinh thái {SITE.name}
+              </h2>
+            </div>
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+              {relatedApps.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  href={`/apps/${rel.slug}`}
+                  className="group flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/75 p-3.5 transition hover:border-blue-400/60 hover:bg-white dark:border-white/8 dark:bg-white/[0.03] dark:hover:border-sky-400/40 dark:hover:bg-white/[0.06]"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <AppLogo slug={rel.slug} name={rel.name} size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-display text-xs font-bold text-slate-950 dark:text-white">
+                          {rel.name}
+                        </span>
+                        <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-300">
+                          v{rel.version}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">
+                        {rel.tagline}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-blue-600 dark:group-hover:text-sky-400" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <SiteFooter />

@@ -48,9 +48,32 @@ export const DEFAULT_APPS: AppItem[] = [
     screenshots: [
       {
         src: "/screenshots/classt-1.webp",
-        caption: "Giao diện Máy Giáo Viên — Điều khiển lớp, giao bài/thi AI và giám sát phòng máy LAN",
+        caption: "Màn hình lớp — Giám sát máy trạm, khóa máy, trình chiếu, thu bài & tạo đề AI qua mạng LAN",
+      },
+      {
+        src: "/screenshots/classt-2.webp",
+        caption: "Danh sách lớp & sổ điểm — Nhập từ Excel/Word, tự gán máy và quản lý cột điểm GKI/CKI/GKII/CKII",
+      },
+      {
+        src: "/screenshots/classt-3.webp",
+        caption: "Sơ đồ phòng máy 2.5D — Tự xếp chỗ theo danh sách, đảo chỗ thi & theo dõi bảng nề nếp trực quan",
       },
     ],
+    faq: [
+      {
+        q: "ClassT có cần Internet để chạy trong phòng tin học không?",
+        a: "Không. Toàn bộ tính năng giám sát màn hình, khóa máy, trình chiếu và thu/phát bài chạy hoàn toàn trên mạng nội bộ LAN (chỉ tính năng tạo đề bằng AI mới cần Internet).",
+      },
+      {
+        q: "Máy học sinh không hiện trên màn hình Máy Giáo Viên thì xử lý thế nào?",
+        a: "Đảm bảo cả hai máy cùng lớp mạng LAN và cho phép ClassT đi qua Windows Defender Firewall ở lần mở đầu tiên (chọn Private & Public network).",
+      },
+      {
+        q: "Windows hiện cảnh báo xanh SmartScreen khi cài đặt có sao không?",
+        a: "Đây là cảnh báo mặc định với phần mềm độc lập chưa mua chứng chỉ số đắt tiền. Bạn có thể đối chiếu mã SHA-256 ở cột bên phải, sau đó bấm More info → Run anyway.",
+      },
+    ],
+    relatedSlugs: ["edugame", "converter-studio-pro"],
     changelog: [
       {
         version: "5.0.0",
@@ -93,9 +116,32 @@ export const DEFAULT_APPS: AppItem[] = [
     screenshots: [
       {
         src: "/screenshots/boctham-1.webp",
-        caption: "Sơ đồ thi đấu loại trực tiếp, quản lý nhiều môn thi đấu và phát QR trực tiếp",
+        caption: "Sơ đồ thi đấu — Sơ đồ nhánh đối xứng sắc nét, phóng to toàn màn hình & phát QR trực tiếp",
+      },
+      {
+        src: "/screenshots/boctham-2.webp",
+        caption: "Thiết lập & Bốc thăm — Nhập danh sách từ Excel/Word, lọc trùng, tránh cùng lớp gặp sớm & bốc thăm công khai",
+      },
+      {
+        src: "/screenshots/boctham-3.webp",
+        caption: "Lịch đấu & Nhập tỷ số — Theo dõi toàn bộ trận đấu từng vòng, phân sân và in/xuất file nhanh",
       },
     ],
+    faq: [
+      {
+        q: "Khán giả và học sinh có cần cài app để xem bảng đấu không?",
+        a: "Không. Giáo viên chỉ cần bấm Xem QR trên thanh công cụ — mọi người quét mã bằng điện thoại là xem trực tiếp kết quả cập nhật theo thời gian thực trên trình duyệt.",
+      },
+      {
+        q: "Nếu đang tổ chức giải mà mất điện thì có bị mất dữ liệu không?",
+        a: "Không. Ứng dụng tự động lưu sau mỗi thao tác và giữ sẵn 20 bản sao lưu xoay vòng ngay trên máy để khôi phục bất kỳ lúc nào.",
+      },
+      {
+        q: "Có thể tạo nhiều môn thi đấu trong cùng một giải hội thao không?",
+        a: "Có. Bạn có thể quản lý nhiều giải đấu và nhiều môn (Bóng đá, Cờ vua, Cầu lông, Điền kinh...) độc lập trong cùng một giao diện.",
+      },
+    ],
+    relatedSlugs: ["converter-studio-pro", "edugame"],
     changelog: [
       {
         version: "1.2.0",
@@ -143,6 +189,21 @@ export const DEFAULT_APPS: AppItem[] = [
         caption: "Giao diện Converter Studio Pro v15.1 — Chuyển đổi tài liệu, PDF Pro & tiện ích giáo viên",
       },
     ],
+    faq: [
+      {
+        q: "Chuyển đổi file có bị đẩy tài liệu lên mạng không?",
+        a: "Không. 100% thao tác chuyển đổi Word/Excel/PDF, xử lý ảnh và soạn giảng chạy trực tiếp trên máy tính cá nhân của bạn, an toàn tuyệt đối cho giáo án và đề thi.",
+      },
+      {
+        q: "Xuất CSV từ Excel cho SMAS / VnEdu / Azota có bị lỗi font tiếng Việt không?",
+        a: "Công cụ Excel ↔ CSV trong Converter Studio Pro tự động chuẩn hóa bảng mã UTF-8 có BOM, giúp nhập danh sách học sinh lên SMAS/VnEdu/Azota không bao giờ bị vỡ font.",
+      },
+      {
+        q: "Máy có cần cài Microsoft Office trước không?",
+        a: "Các công cụ PDF, Ảnh, CSV và Tiện ích chạy độc lập không cần Office; riêng chuyển đổi Word/Excel/PowerPoint ↔ PDF giữ nguyên bố cục sẽ tận dụng Microsoft Office có sẵn trên máy.",
+      },
+    ],
+    relatedSlugs: ["personal-office", "classt"],
     changelog: [
       {
         version: "15.1.0",
@@ -164,7 +225,7 @@ export const DEFAULT_APPS: AppItem[] = [
     description:
       "Bộ ứng dụng văn phòng tối giản chạy trực tiếp trên trình duyệt mà không cần cài đặt Microsoft Office. Hỗ trợ tạo mới, mở và xuất trực tiếp các định dạng chuẩn .docx, .xlsx, .pptx, tự động lưu cục bộ và in ra PDF chỉ bằng 1 nút bấm.",
     category: "webapp",
-    platform: "Trình duyệt / Offline",
+    platform: "Web • Offline",
     version: "1.0.0",
     fileSize: "< 1 MB",
     badge: "Chạy ngay",
@@ -183,9 +244,32 @@ export const DEFAULT_APPS: AppItem[] = [
     screenshots: [
       {
         src: "/screenshots/personal-office-1.webp",
-        caption: "Trình soạn thảo Word, Excel, PowerPoint chạy trực tiếp trên trình duyệt — tự động lưu cục bộ",
+        caption: "Soạn thảo Word (.docx) — Đầy đủ định dạng, chèn bảng/ảnh, tự động lưu cục bộ và in ra PDF",
+      },
+      {
+        src: "/screenshots/personal-office-2.webp",
+        caption: "Bảng tính Excel (.xlsx) — Hỗ trợ công thức SUM/VLOOKUP/IF, nhiều sheet, sắp xếp & xuất file .xlsx",
+      },
+      {
+        src: "/screenshots/personal-office-3.webp",
+        caption: "Trình chiếu PowerPoint (.pptx) — Kéo thả khung chữ/ảnh/biểu đồ, ghi chú diễn giả & trình chiếu toàn màn hình",
       },
     ],
+    faq: [
+      {
+        q: "Tài liệu tôi soạn được lưu ở đâu? Có bị lộ ra ngoài không?",
+        a: "Mọi tài liệu được tự động lưu ngay trong bộ nhớ trình duyệt trên thiết bị của bạn (LocalStorage/IndexedDB), không gửi lên máy chủ nào và vẫn mở lại được khi mất mạng.",
+      },
+      {
+        q: "File xuất ra có mở được bằng Microsoft Office bình thường không?",
+        a: "Có. Ứng dụng hỗ trợ xuất trực tiếp định dạng chuẩn .docx, .xlsx, .pptx và in ra PDF chỉ bằng 1 bấm.",
+      },
+      {
+        q: "Có cần cài đặt hay đăng ký tài khoản không?",
+        a: "Không cần. Bấm Mở dùng ngay là vào thẳng trình soạn thảo trên Chrome, Edge, Safari hoặc Firefox.",
+      },
+    ],
+    relatedSlugs: ["converter-studio-pro", "edugame"],
     changelog: [
       {
         version: "1.0.0",
@@ -203,14 +287,14 @@ export const DEFAULT_APPS: AppItem[] = [
   {
     slug: "edugame",
     name: "QuannSoft EduGame",
-    tagline: "Trò chơi học tập tương tác Multiplayer Realtime & Giao bài về nhà",
+    tagline: "16 trò chơi học tập tương tác Multiplayer Realtime & Giao bài về nhà",
     description:
-      "Nền tảng tổ chức trò chơi trắc nghiệm trực tiếp cho cả lớp 40–50 học sinh bằng mã QR (chế độ Đào Kho Báu lật kèo) và giao bài về nhà dạng Thủ Thành Tri Thức. Hỗ trợ soạn đề, dán nhanh, import Excel (.xlsx) có file mẫu và xuất báo cáo thống kê câu sai nhiều nhất.",
+      "Nền tảng tổ chức trò chơi trắc nghiệm trực tiếp cho cả lớp 40–50 học sinh bằng mã QR với 16 chế độ chơi sinh động dùng chung 1 bộ đề (Đào Kho Báu, Thủ Thành Tri Thức, Đua Phi Thuyền, Kéo Co 2 Đội, Ai Là Triệu Phú, Câu Cá, Nông Trại, Đua Thuyền Rồng...). Hỗ trợ soạn đề, import Excel (.xlsx) và xuất báo cáo thống kê câu sai nhiều nhất.",
     category: "webapp",
-    platform: "Trình duyệt / Realtime",
+    platform: "Web • Realtime",
     version: "1.0.0",
     fileSize: "Web App",
-    badge: "Mới nhất",
+    badge: "16 chế độ chơi",
     downloadUrl: "",
     liveUrl: "/edugame",
     githubRepo: "",
@@ -219,18 +303,56 @@ export const DEFAULT_APPS: AppItem[] = [
     requirements: "Trình duyệt hiện đại trên máy tính, máy chiếu và điện thoại học sinh",
     features: [
       "Tổ chức phòng chơi Multiplayer Realtime 40–50 học sinh bằng mã 6 ký tự & mã QR (không cần tài khoản)",
-      "2 chế độ trò chơi dùng chung 1 bộ đề: Đào Kho Báu (mở rương lật kèo) & Thủ Thành Tri Thức (giao bài về nhà)",
+      "16 chế độ trò chơi đồ họa sinh động dùng chung 1 bộ đề: Đào Kho Báu, Thủ Thành, Đua Phi Thuyền, Kéo Co, Ai Là Triệu Phú, Câu Cá, Đua Thuyền Rồng, Nông Trại...",
+      "Hỗ trợ cả 2 hình thức: Thi đấu trực tiếp trên máy chiếu (Live) & Giao bài về nhà tự động nộp điểm",
       "Soạn câu hỏi, dán nhanh nhiều câu, import từ file Excel (.xlsx) có sẵn file mẫu & xuất/nhập JSON",
       "Báo cáo tự động điểm từng học sinh, Top câu hỏi sai nhiều nhất và xuất file Excel (.xlsx) 1 bấm",
       "Tích hợp sẵn 2 bộ đề mẫu (Tin học & Tiếng Anh) cùng chế độ Demo Local dùng thử ngay",
     ],
+    screenshots: [
+      {
+        src: "/screenshots/edugame-1.webp",
+        caption: "Trang chủ EduGame — 16 chế độ trò chơi Chibi dùng chung 1 bộ đề, nhập mã 6 ký tự vào phòng ngay",
+      },
+      {
+        src: "/screenshots/edugame-4.webp",
+        caption: "Khu vực Giáo viên — Quản lý kho đề, tải file mẫu Excel (.xlsx) và mở phòng Live hoặc Giao bài về nhà",
+      },
+      {
+        src: "/screenshots/edugame-5.webp",
+        caption: "Chọn chế độ chơi Live (11 trò) — Chọn thời lượng 3–10 phút rồi bấm Tạo phòng & Chiếu QR cho cả lớp",
+      },
+      {
+        src: "/screenshots/edugame-2.webp",
+        caption: "Đang thi Đào Kho Báu — Trả lời đúng mở 1 trong 3 rương vàng (cộng điểm, x2 hoặc lật kèo bạn cùng lớp)",
+      },
+      {
+        src: "/screenshots/edugame-3.webp",
+        caption: "Đang chơi Thủ Thành Tri Thức — Trả lời câu hỏi kiếm vàng xây Tháp Laser & Tháp Băng chặn 5 đợt quái",
+      },
+    ],
+    faq: [
+      {
+        q: "Học sinh có cần tạo tài khoản hay tải app để tham gia phòng chơi không?",
+        a: "Không. Học sinh chỉ cần quét mã QR trên máy chiếu hoặc nhập mã phòng 6 ký tự cùng Họ tên + Lớp là vào chơi ngay trên điện thoại hoặc máy tính.",
+      },
+      {
+        q: "Giáo viên nhập bộ câu hỏi có mất nhiều thời gian không?",
+        a: "Không. Bạn có thể tải file Excel mẫu (.xlsx) điền sẵn câu hỏi rồi import 1 bấm, dán nhanh văn bản, hoặc dùng ngay 2 bộ đề mẫu Tin học & Tiếng Anh.",
+      },
+      {
+        q: "Khác nhau giữa Đào Kho Báu và Thủ Thành Tri Thức là gì?",
+        a: "Đào Kho Báu tối ưu cho thi đấu trực tiếp cả lớp 40–50 bạn trên máy chiếu với màn mở rương lật kèo kịch tính; Thủ Thành Tri Thức tối ưu cho giao bài về nhà để học sinh tự cày vượt ải và nộp điểm tự động.",
+      },
+    ],
+    relatedSlugs: ["classt", "boctham"],
     changelog: [
       {
         version: "1.0.0",
-        date: "2026-12-26",
+        date: "2026-12-27",
         notes: [
-          "Ra mắt v1.0 với 2 chế độ trò chơi Đào Kho Báu & Thủ Thành Tri Thức",
-          "Hỗ trợ đồng bộ Realtime (Supabase / Demo Local), nhập xuất Excel và báo cáo thống kê lớp học",
+          "Ra mắt v1.0 với trọn bộ 16 chế độ trò chơi tương tác kèm bộ hình minh họa nhân vật mới",
+          "Hỗ trợ đồng bộ Realtime (Supabase Live / Demo Local), nhập xuất Excel và báo cáo thống kê lớp học",
         ],
       },
     ],
