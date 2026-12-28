@@ -59,6 +59,9 @@ function hydrateAppDefaults(item: AppItem, defaultsBySlug: Map<string, AppItem>)
   if (!merged.sha256 && def.sha256) {
     merged.sha256 = def.sha256;
   }
+  if (!merged.githubRepo && def.githubRepo) {
+    merged.githubRepo = def.githubRepo;
+  }
   if (def.screenshots && def.screenshots.length > (merged.screenshots?.length ?? 0)) {
     merged.screenshots = def.screenshots;
   }
@@ -470,7 +473,7 @@ export async function updateApp(
   let { error } = await sb
     .from("apps")
     .upsert(row, { onConflict: "slug" });
-  if (error && /column/i.test(error.message)) {
+  if (error && /column|schema cache|PGRST204/i.test(error.message)) {
     ({ error } = await sb
       .from("apps")
       .upsert(appToRow(merged), { onConflict: "slug" }));

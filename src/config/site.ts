@@ -237,15 +237,15 @@ export const DEFAULT_APPS: AppItem[] = [
       "Bộ công cụ văn phòng tốc độ cao giúp chuyển đổi tài liệu, ghép/tách/nén PDF và xử lý nhanh các định dạng phục vụ soạn giáo án, báo cáo. Giao diện hiện đại với 8 bảng màu tinh tế, chạy native cực mượt trên Windows.",
     category: "office",
     platform: "Windows",
-    version: "15.1.0",
-    fileSize: "0.85 MB",
+    version: "16.0.0",
+    fileSize: "0.63 MB",
     badge: "Mới nhất",
     downloadUrl:
-      "https://github.com/quocquan2705/quannsoft/releases/download/v1.0.0/Converter_Studio_Pro_Setup.exe",
+      "https://github.com/quocquan2705/ConverterStudioPro/releases/download/v16.0.0/Converter_Studio_Pro_Setup.exe",
     liveUrl: "",
-    githubRepo: "",
+    githubRepo: "quocquan2705/ConverterStudioPro",
     sha256:
-      "D05BEA1CC6BC8A24D35FD3D77F659FBD91E4C64C995B95C3A519BB0E3419900C",
+      "3E0FD416B2A199DAE1812547F75A79D1423D5D337262C70D379300A7012F38C9",
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), .NET Framework 4.8+",
     features: [

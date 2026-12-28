@@ -140,35 +140,39 @@ export function AdminDashboard({
   };
 
   const saveApp = async (slug: string) => {
-    const parsedFeatures = featuresText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const parsedFaq = faqText
-      .split(/\r?\n/)
-      .map((l) => {
-        const [q, ...rest] = l.split("|");
-        return { q: (q ?? "").trim(), a: rest.join("|").trim() };
-      })
-      .filter((item) => item.q.length > 0 && item.a.length > 0);
+    try {
+      const parsedFeatures = featuresText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const parsedFaq = faqText
+        .split(/\r?\n/)
+        .map((l) => {
+          const [q, ...rest] = l.split("|");
+          return { q: (q ?? "").trim(), a: rest.join("|").trim() };
+        })
+        .filter((item) => item.q.length > 0 && item.a.length > 0);
 
-    const res = await fetch(`/api/admin/apps/${slug}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...draft,
-        features: parsedFeatures,
-        faq: parsedFaq,
-      }),
-    });
-    const json = (await res.json()) as { error?: string };
-    if (!res.ok) {
-      showToast(json.error || "Lỗi cập nhật phần mềm.");
-      return;
+      const res = await fetch(`/api/admin/apps/${slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...draft,
+          features: parsedFeatures,
+          faq: parsedFaq,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        showToast(json.error || `Lỗi lưu (${res.status}).`);
+        return;
+      }
+      setEditingSlug(null);
+      showToast("Đã lưu thông tin phần mềm.");
+      await fetchOverview();
+    } catch {
+      showToast("Lỗi kết nối máy chủ khi lưu.");
     }
-    setEditingSlug(null);
-    showToast("Đã lưu thông tin phần mềm.");
-    await fetchOverview();
   };
 
   const saveBanner = async (e: React.FormEvent) => {
@@ -344,9 +348,16 @@ export function AdminDashboard({
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {toast && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
-            <CheckCircle2 className="h-4 w-4" />
-            {toast}
+          <div
+            role="status"
+            className={`fixed right-5 bottom-5 z-50 flex max-w-md items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl ${
+              /lỗi|thất bại|unauthorized/i.test(toast)
+                ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200"
+                : "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+            }`}
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{toast}</span>
           </div>
         )}
 
