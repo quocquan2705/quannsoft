@@ -73,7 +73,11 @@ export default async function PrivacyPage() {
             <h2 className="text-base font-semibold text-slate-950">4. Liên hệ về quyền riêng tư</h2>
             <p>
               Nếu bạn muốn yêu cầu xóa nội dung phản hồi đã gửi hoặc báo cáo vấn đề bảo mật, vui
-              lòng liên hệ trực tiếp Zalo hỗ trợ: <strong>{SITE.zaloContact}</strong>.
+              lòng liên hệ trực tiếp Zalo hỗ trợ:{" "}
+              <strong>
+                {SITE.zaloContacts.map((c) => `${c.phone} (${c.name})`).join(" hoặc ")}
+              </strong>
+              .
             </p>
           </section>
         </article>

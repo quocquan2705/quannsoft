@@ -8,6 +8,10 @@ export const SITE = {
   author: "QuoccQuann",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   zaloContact: "0773 028 365",
+  zaloContacts: [
+    { name: "QuoccQuann", phone: "0773 028 365", url: "https://zalo.me/0773028365" },
+    { name: "Thái Nguyễn", phone: "0985 330 901", url: "https://zalo.me/0985330901" },
+  ],
 } as const;
 
 export const CATEGORY_LABELS = {

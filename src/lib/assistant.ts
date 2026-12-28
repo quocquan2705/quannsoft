@@ -11,9 +11,12 @@ export interface AssistantReply {
   actions: ChatAction[];
 }
 
-const ZALO_PHONE_CLEAN = SITE.zaloContact.replace(/\s+/g, "");
-export const ZALO_DIRECT_URL = `https://zalo.me/${ZALO_PHONE_CLEAN}`;
+export const ZALO_CONTACTS = SITE.zaloContacts;
+export const ZALO_DIRECT_URL = ZALO_CONTACTS[0].url;
+export const ZALO_SECOND_URL = ZALO_CONTACTS[1].url;
 export const ZALO_GROUP_URL = process.env.NEXT_PUBLIC_ZALO_GROUP_URL || "";
+
+const ZALO_SUMMARY = ZALO_CONTACTS.map((c) => `${c.phone} (${c.name})`).join(" hoặc ");
 
 export function buildSystemPrompt(): string {
   const catalog = DEFAULT_APPS.map(
@@ -22,10 +25,10 @@ export function buildSystemPrompt(): string {
   ).join("\n");
 
   const zaloGroupLine = ZALO_GROUP_URL
-    ? `- Nhóm Zalo hỗ trợ cộng đồng: ${ZALO_GROUP_URL}`
-    : `- Hiện chưa có link nhóm Zalo công khai; mọi hỗ trợ kỹ thuật, báo lỗi hoặc hỏi đáp đều liên hệ trực tiếp Zalo tác giả ${SITE.author}: ${SITE.zaloContact} (${ZALO_DIRECT_URL}).`;
+    ? `- Nhóm Zalo hỗ trợ cộng đồng: ${ZALO_GROUP_URL}\n- Zalo hỗ trợ & kích hoạt key trực tiếp: ${ZALO_SUMMARY}`
+    : `- Hiện chưa có link nhóm Zalo công khai; mọi hỗ trợ kỹ thuật, báo lỗi hoặc kích hoạt key đều liên hệ trực tiếp qua Zalo: ${ZALO_SUMMARY}.`;
 
-  return `Bạn là Trợ lý chính thức của ${SITE.name} (tác giả ${SITE.author}), hỗ trợ giáo viên và nhân viên văn phòng Việt Nam.
+  return `Bạn là QuannBot — Trợ lý chính thức của ${SITE.name} (tác giả ${SITE.author}), hỗ trợ giáo viên và nhân viên văn phòng Việt Nam.
 
 Phong cách trả lời:
 - Tiếng Việt lịch sự, ngắn gọn, dễ hiểu (xưng "mình", gọi người dùng là "thầy/cô" hoặc "bạn").
@@ -37,7 +40,7 @@ ${catalog}
 
 Chính sách kích hoạt key bản quyền:
 - Tất cả phần mềm cài đặt của ${SITE.name} đều cần kích hoạt key để sử dụng đầy đủ.
-- Quy trình kích hoạt: (1) Tải và cài đặt phần mềm từ trang chính thức quannsoft.vercel.app → (2) Mở phần mềm để lấy mã máy (nếu phần mềm yêu cầu) → (3) Nhắn trực tiếp qua Zalo ${SITE.zaloContact} (${ZALO_DIRECT_URL}) kèm tên phần mềm muốn dùng để ${SITE.author} hỗ trợ cấp key kích hoạt nhanh.
+- Quy trình kích hoạt: (1) Tải và cài đặt phần mềm từ trang chính thức quannsoft.vercel.app → (2) Mở phần mềm để lấy mã máy (nếu phần mềm yêu cầu) → (3) Nhắn trực tiếp qua Zalo ${ZALO_SUMMARY} kèm tên phần mềm muốn dùng để được hỗ trợ cấp key kích hoạt nhanh.
 
 Hướng dẫn cài đặt & vượt cảnh báo Windows SmartScreen:
 - Vì là phần mềm độc lập, Windows Defender SmartScreen có thể hiện khung cảnh báo màu xanh khi mở lần đầu.
@@ -87,8 +90,13 @@ function detectActions(text: string): ChatAction[] {
     q.includes("nhom")
   ) {
     actions.push({
-      label: `Nhắn Zalo ${SITE.zaloContact}`,
+      label: `Zalo ${ZALO_CONTACTS[0].name} (${ZALO_CONTACTS[0].phone})`,
       href: ZALO_DIRECT_URL,
+      external: true,
+    });
+    actions.push({
+      label: `Zalo ${ZALO_CONTACTS[1].name} (${ZALO_CONTACTS[1].phone})`,
+      href: ZALO_SECOND_URL,
       external: true,
     });
     if (ZALO_GROUP_URL) {
@@ -126,13 +134,16 @@ export function buildLocalReply(rawMessage: string): AssistantReply {
       `Cách kích hoạt nhanh (3 bước):\n` +
       `1. Tải và cài đặt phần mềm bạn cần ngay trên web.\n` +
       `2. Mở phần mềm để xem mã máy (nếu phần mềm yêu cầu).\n` +
-      `3. Nhắn trực tiếp Zalo **${SITE.zaloContact}** (${SITE.author}) kèm tên phần mềm để được hỗ trợ cấp key và giải đáp thắc mắc ngay.`;
+      `3. Nhắn trực tiếp Zalo **${ZALO_SUMMARY}** kèm tên phần mềm để được hỗ trợ cấp key và giải đáp thắc mắc ngay.`;
     return {
       reply,
       actions:
         actions.length > 0
           ? actions
-          : [{ label: `Nhắn Zalo ${SITE.zaloContact}`, href: ZALO_DIRECT_URL, external: true }],
+          : [
+              { label: `Zalo ${ZALO_CONTACTS[0].name}`, href: ZALO_DIRECT_URL, external: true },
+              { label: `Zalo ${ZALO_CONTACTS[1].name}`, href: ZALO_SECOND_URL, external: true },
+            ],
     };
   }
 
@@ -150,10 +161,11 @@ export function buildLocalReply(rawMessage: string): AssistantReply {
         `Khi cài phần mềm trên Windows, nếu hiện bảng cảnh báo xanh **Windows protected your PC (SmartScreen)** là bình thường với phần mềm độc lập:\n\n` +
         `1. Bấm dòng **More info** (Thông tin thêm).\n` +
         `2. Bấm nút **Run anyway** (Vẫn chạy) để tiến hành cài đặt.\n` +
-        `3. Nếu vẫn gặp lỗi cài đặt, thầy/cô nhắn trực tiếp Zalo **${SITE.zaloContact}** để được hỗ trợ từ xa.`,
+        `3. Nếu vẫn gặp lỗi cài đặt, thầy/cô nhắn trực tiếp Zalo **${ZALO_SUMMARY}** để được hỗ trợ từ xa.`,
       actions: [
         { label: "Xem hướng dẫn chi tiết", href: "/huong-dan" },
-        { label: `Hỗ trợ Zalo ${SITE.zaloContact}`, href: ZALO_DIRECT_URL, external: true },
+        { label: `Zalo ${ZALO_CONTACTS[0].name}`, href: ZALO_DIRECT_URL, external: true },
+        { label: `Zalo ${ZALO_CONTACTS[1].name}`, href: ZALO_SECOND_URL, external: true },
       ],
     };
   }
@@ -177,10 +189,11 @@ export function buildLocalReply(rawMessage: string): AssistantReply {
         reply:
           `**${app.name} (v${app.version})** — ${app.tagline}.\n\n` +
           `Điểm nổi bật:\n${topFeatures}\n\n` +
-          `Yêu cầu: ${app.requirements}. Sau khi tải về cài đặt, nhắn Zalo **${SITE.zaloContact}** để kích hoạt key sử dụng nhé!`,
+          `Yêu cầu: ${app.requirements}. Sau khi tải về cài đặt, nhắn Zalo **${ZALO_SUMMARY}** để kích hoạt key sử dụng nhé!`,
         actions: [
           { label: `Mở trang ${app.name}`, href: `/apps/${app.slug}` },
-          { label: `Kích hoạt key (Zalo)`, href: ZALO_DIRECT_URL, external: true },
+          { label: `Zalo ${ZALO_CONTACTS[0].name}`, href: ZALO_DIRECT_URL, external: true },
+          { label: `Zalo ${ZALO_CONTACTS[1].name}`, href: ZALO_SECOND_URL, external: true },
         ],
       };
     }
@@ -194,10 +207,11 @@ export function buildLocalReply(rawMessage: string): AssistantReply {
       `• **WXOffice**: Bộ Office tiếng Việt offline tích hợp WX Giáo Viên (CV 5512, trộn đề) & NĐ 30.\n` +
       `• **ClassT**: Quản lý phòng máy tin học LAN & AI Quiz.\n` +
       `• **Bốc Thăm** (sơ đồ giải đấu), **Converter Studio Pro** (PDF & VnEdu), **EduGame** (trò chơi lớp học).\n\n` +
-      `Thầy/cô muốn hỏi chi tiết phần mềm nào, cách cài đặt hay liên hệ Zalo **${SITE.zaloContact}** để kích hoạt key?`,
+      `Thầy/cô muốn hỏi chi tiết phần mềm nào, cách cài đặt hay liên hệ Zalo **${ZALO_SUMMARY}** để kích hoạt key?`,
     actions: [
       { label: "Xem danh sách phần mềm", href: "/#san-pham" },
-      { label: `Liên hệ Zalo ${SITE.zaloContact}`, href: ZALO_DIRECT_URL, external: true },
+      { label: `Zalo ${ZALO_CONTACTS[0].name}`, href: ZALO_DIRECT_URL, external: true },
+      { label: `Zalo ${ZALO_CONTACTS[1].name}`, href: ZALO_SECOND_URL, external: true },
     ],
   };
 }

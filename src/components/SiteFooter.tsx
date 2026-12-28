@@ -16,7 +16,20 @@ export function SiteFooter({ light = false }: { light?: boolean }) {
           <strong className={light ? "text-slate-900" : "text-slate-800 dark:text-slate-200"}>
             {SITE.name}
           </strong>{" "}
-          — {SITE.author} • Zalo: {SITE.zaloContact}
+          — Zalo:{" "}
+          {SITE.zaloContacts.map((c, i) => (
+            <span key={c.phone}>
+              {i > 0 && " • "}
+              <a
+                href={c.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 dark:hover:text-sky-400"
+              >
+                {c.phone} ({c.name})
+              </a>
+            </span>
+          ))}
         </span>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <Link

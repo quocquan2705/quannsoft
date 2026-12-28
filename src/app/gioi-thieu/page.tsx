@@ -57,7 +57,7 @@ export default async function AboutPage() {
                 gửi qua mục <strong>Góp ý</strong> trên trang chủ hoặc liên hệ trực tiếp:
               </p>
               <p className="mt-3 text-xs font-semibold text-slate-900">
-                Zalo hỗ trợ: {SITE.zaloContact}
+                Zalo hỗ trợ: {SITE.zaloContacts.map((c) => `${c.phone} (${c.name})`).join(" • ")}
               </p>
             </div>
           </div>

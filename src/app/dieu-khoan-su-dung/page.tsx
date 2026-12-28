@@ -68,7 +68,11 @@ export default async function TermsPage() {
             <h2 className="text-base font-semibold text-slate-950">4. Hỗ trợ &amp; cập nhật</h2>
             <p>
               Mọi thay đổi phiên bản sẽ được ghi nhận công khai trong mục Lịch sử phiên bản của từng
-              phần mềm. Liên hệ hỗ trợ qua Zalo: <strong>{SITE.zaloContact}</strong>.
+              phần mềm. Liên hệ hỗ trợ qua Zalo:{" "}
+              <strong>
+                {SITE.zaloContacts.map((c) => `${c.phone} (${c.name})`).join(" hoặc ")}
+              </strong>
+              .
             </p>
           </section>
         </article>

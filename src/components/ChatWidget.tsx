@@ -14,7 +14,7 @@ interface ChatMsg {
   actions?: ChatAction[];
 }
 
-const ZALO_URL = `https://zalo.me/${SITE.zaloContact.replace(/\s+/g, "")}`;
+const ZALO_LIST = SITE.zaloContacts;
 
 const QUICK_PROMPTS = [
   "Hướng dẫn cài đặt & vượt cảnh báo Windows",
@@ -28,9 +28,10 @@ const INITIAL_MESSAGE: ChatMsg = {
   role: "assistant",
   text:
     `Chào thầy/cô! Mình là **QuannBot** — trợ lý nhỏ của ${SITE.name}.\n` +
-    `Mình có thể giải thích tính năng từng phần mềm, hướng dẫn cài đặt hoặc kết nối Zalo **${SITE.zaloContact}** để kích hoạt key nhanh nhé!`,
+    `Mình có thể giải thích phần mềm, hướng dẫn cài đặt hoặc kết nối Zalo **${ZALO_LIST[0].phone} (${ZALO_LIST[0].name})** / **${ZALO_LIST[1].phone} (${ZALO_LIST[1].name})** để kích hoạt key nhanh nhé!`,
   actions: [
-    { label: `Zalo kích hoạt key (${SITE.zaloContact})`, href: ZALO_URL, external: true },
+    { label: `Zalo ${ZALO_LIST[0].name} (${ZALO_LIST[0].phone})`, href: ZALO_LIST[0].url, external: true },
+    { label: `Zalo ${ZALO_LIST[1].name} (${ZALO_LIST[1].phone})`, href: ZALO_LIST[1].url, external: true },
   ],
 };
 
@@ -119,7 +120,7 @@ export function ChatWidget() {
           text:
             json.reply ||
             json.error ||
-            `Hiện chưa kết nối được. Thầy/cô nhắn trực tiếp Zalo **${SITE.zaloContact}** để được hỗ trợ ngay nhé.`,
+            `Hiện chưa kết nối được. Thầy/cô nhắn trực tiếp Zalo **${ZALO_LIST[0].phone}** hoặc **${ZALO_LIST[1].phone} (${ZALO_LIST[1].name})** để được hỗ trợ ngay nhé.`,
           actions: json.actions,
         },
       ]);
@@ -129,8 +130,11 @@ export function ChatWidget() {
         {
           id: `e-${Date.now()}`,
           role: "assistant",
-          text: `Mạng đang gián đoạn. Thầy/cô có thể nhắn trực tiếp Zalo **${SITE.zaloContact}** để được hỗ trợ ngay.`,
-          actions: [{ label: `Nhắn Zalo ${SITE.zaloContact}`, href: ZALO_URL, external: true }],
+          text: `Mạng đang gián đoạn. Thầy/cô có thể nhắn trực tiếp Zalo **${ZALO_LIST[0].phone}** hoặc **${ZALO_LIST[1].phone} (${ZALO_LIST[1].name})** để được hỗ trợ ngay.`,
+          actions: [
+            { label: `Zalo ${ZALO_LIST[0].name}`, href: ZALO_LIST[0].url, external: true },
+            { label: `Zalo ${ZALO_LIST[1].name}`, href: ZALO_LIST[1].url, external: true },
+          ],
         },
       ]);
     } finally {
@@ -320,25 +324,28 @@ export function ChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Mở QuannBot trợ lý QuannSoft"
-          className="group flex items-center gap-2.5 rounded-full border border-sky-300/60 bg-white/95 py-1.5 pr-4 pl-1.5 text-left shadow-xl shadow-blue-600/20 backdrop-blur-md transition duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-sky-500/30 active:scale-[0.98] dark:border-sky-400/35 dark:bg-[#0E172A]/95"
+          className="group relative flex flex-col items-end bg-transparent p-0 focus-visible:rounded-2xl"
         >
-          <span className="relative shrink-0">
+          {/* Cute tiny thought bubble floating above robot head */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none relative mb-1.5 mr-1 rounded-2xl border border-sky-300/60 bg-white/95 px-2.5 py-1 text-[10.5px] font-semibold text-slate-800 shadow-md backdrop-blur-md transition duration-200 group-hover:-translate-y-0.5 dark:border-sky-400/30 dark:bg-[#0F182D]/95 dark:text-sky-200"
+          >
+            Hỏi mình nhé!
+            <span className="absolute right-4 -bottom-1.5 h-2 w-2 rounded-full border border-sky-300/60 bg-white dark:border-sky-400/30 dark:bg-[#0F182D]" />
+            <span className="absolute right-3 -bottom-3 h-1.5 w-1.5 rounded-full border border-sky-300/60 bg-white dark:border-sky-400/30 dark:bg-[#0F182D]" />
+          </span>
+
+          {/* Borderless floating chibi robot */}
+          <span className="relative block">
             <img
               src="/logos/quannbot.svg"
               alt="QuannBot"
-              width={46}
-              height={46}
-              className="h-[46px] w-[46px] rounded-full shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-105"
+              width={60}
+              height={60}
+              className="h-[60px] w-[60px] drop-shadow-[0_8px_16px_rgba(37,99,235,0.35)] transition duration-200 group-hover:-translate-y-1 group-hover:rotate-6 group-hover:scale-105"
             />
-            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#0E172A]" />
-          </span>
-          <span className="hidden leading-tight sm:block">
-            <span className="block text-xs font-bold text-slate-900 dark:text-white">
-              QuannBot
-            </span>
-            <span className="block text-[10.5px] font-medium text-blue-600 dark:text-sky-300">
-              Cần hỗ trợ? Hỏi mình nhé!
-            </span>
+            <span className="absolute right-1 bottom-1 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#070C17]" />
           </span>
         </button>
       )}
