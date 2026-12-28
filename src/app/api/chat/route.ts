@@ -17,9 +17,12 @@ interface HistoryTurn {
   text: string;
 }
 
-async function askGemini(message: string, history: HistoryTurn[]): Promise<string | null> {
+async function askGemini(
+  message: string,
+  history: HistoryTurn[],
+): Promise<{ text: string | null; reason: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { text: null, reason: "missing_key" };
 
   const contents = [
     ...history.slice(-6).map((h) => ({
@@ -29,12 +32,24 @@ async function askGemini(message: string, history: HistoryTurn[]): Promise<strin
     { role: "user", parts: [{ text: message }] },
   ];
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
+  // Ho tro ca Vertex AI Express key (AQ....) lan Google AI Studio key (AIza...)
+  const isVertexKey = apiKey.startsWith("AQ.");
+  const endpoints = isVertexKey
+    ? [
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      ]
+    : [
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      ];
+
+  let lastReason = "unknown";
+  for (const url of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
@@ -43,22 +58,31 @@ async function askGemini(message: string, history: HistoryTurn[]): Promise<strin
           contents,
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: 450,
+            maxOutputTokens: 600,
+            ...(url.includes("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
         }),
-      },
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return text || null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
+      });
+      if (!res.ok) {
+        lastReason = `upstream_${res.status}`;
+        continue;
+      }
+      const json = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = json.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? "")
+        .join("")
+        .trim();
+      if (text) return { text, reason: "ok" };
+      lastReason = "empty_response";
+    } catch {
+      lastReason = "network_or_timeout";
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return { text: null, reason: lastReason };
 }
 
 export async function POST(req: Request) {
@@ -102,12 +126,13 @@ export async function POST(req: Request) {
       : [];
 
     const fallback = buildLocalReply(message);
-    const aiText = await askGemini(message, history);
+    const ai = await askGemini(message, history);
 
     return NextResponse.json({
-      reply: aiText || fallback.reply,
+      reply: ai.text || fallback.reply,
       actions: fallback.actions,
-      mode: aiText ? "ai" : "smart",
+      mode: ai.text ? "ai" : "smart",
+      ...(ai.text ? {} : { aiReason: ai.reason }),
     });
   } catch {
     return NextResponse.json(
