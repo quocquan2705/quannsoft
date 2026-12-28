@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { SITE } from "@/config/site";
+import { ChatWidget } from "@/components/ChatWidget";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -64,6 +65,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen overflow-x-clip font-sans selection:bg-sky-500/25 selection:text-sky-200">
         {children}
+        <ChatWidget />
       </body>
     </html>
   );

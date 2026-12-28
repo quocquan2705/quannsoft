@@ -34,6 +34,10 @@ assert.ok(
   "Sao Do Pro Setup installer must exist",
 );
 assert.ok(
+  fs.existsSync(path.join(process.cwd(), "src", "app", "api", "chat", "route.ts")),
+  "Chatbot /api/chat route must exist",
+);
+assert.ok(
   fs.existsSync(path.join(process.cwd(), "public", "logos", "wxoffice.png")),
   "WXOffice logo must exist",
 );
