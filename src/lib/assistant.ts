@@ -86,7 +86,7 @@ function detectActions(text: string): ChatAction[] {
     q.includes("zalo") ||
     q.includes("lien he") ||
     q.includes("mua") ||
-    q.includes("gia") ||
+    /\bgia\b/.test(q) ||
     q.includes("nhom")
   ) {
     actions.push({
@@ -127,7 +127,8 @@ export function buildLocalReply(rawMessage: string): AssistantReply {
     q.includes("zalo") ||
     q.includes("lien he") ||
     q.includes("nhom") ||
-    q.includes("gia")
+    /\bgia\b/.test(q) ||
+    q.includes("bao nhieu")
   ) {
     const reply =
       `Tất cả phần mềm cài đặt trên ${SITE.name} đều cần **kích hoạt key** để sử dụng đầy đủ tính năng.\n\n` +

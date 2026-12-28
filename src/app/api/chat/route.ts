@@ -44,7 +44,7 @@ async function askGemini(
       : []),
   ];
 
-  let lastReason = "unknown";
+  const errors: string[] = [];
   for (const url of endpoints) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
@@ -67,7 +67,15 @@ async function askGemini(
         }),
       });
       if (!res.ok) {
-        lastReason = `upstream_${res.status}`;
+        let msg = "";
+        try {
+          const errJson = (await res.json()) as { error?: { message?: string } };
+          msg = (errJson.error?.message || "").slice(0, 120);
+        } catch {
+          // ignore parse error
+        }
+        const host = url.includes("aiplatform") ? "vertex" : "aistudio";
+        errors.push(`${host}:${res.status}:${msg}`);
         continue;
       }
       const json = (await res.json()) as {
@@ -78,14 +86,14 @@ async function askGemini(
         .join("")
         .trim();
       if (text) return { text, reason: "ok" };
-      lastReason = "empty_response";
+      errors.push("empty_response");
     } catch {
-      lastReason = "network_or_timeout";
+      errors.push("network_or_timeout");
     } finally {
       clearTimeout(timer);
     }
   }
-  return { text: null, reason: lastReason };
+  return { text: null, reason: errors.join(" | ") || "unknown" };
 }
 
 export async function POST(req: Request) {
