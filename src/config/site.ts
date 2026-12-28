@@ -21,9 +21,9 @@ export const DEFAULT_APPS: AppItem[] = [
   {
     slug: "sao-do-pro",
     name: "Sao Đỏ Pro",
-    tagline: "Quản lý thi đua Sao Đỏ, chấm điểm nề nếp & tổng hợp xếp hạng liên đội",
+    tagline: "Quản lý Công tác Đội (Đa trường) — Sổ Sao đỏ, Thi đua Zalo 9:16 & Heatmap 35 tuần",
     description:
-      "Ứng dụng desktop siêu nhẹ dành cho Giáo viên Tổng phụ trách Đội và Ban thi đua trường học: ghi nhận điểm cộng/trừ nề nếp hàng ngày cho từng chi đội/lớp, tự động tổng hợp bảng xếp hạng thi đua theo tuần, tháng, học kỳ và xuất báo cáo nhanh gọn — chạy 100% offline trên Windows.",
+      "Ứng dụng desktop toàn diện cho Giáo viên Tổng phụ trách Đội và Ban thi đua trường học (hỗ trợ quản lý đa trường): chấm điểm Sổ Sao đỏ theo tuần, Sổ giờ học tốt & TKB, nhập điểm nhanh từ Excel, tự động tổng hợp thi đua (Học tập 40% + Nề nếp 40% + Phong trào 20%), xuất Studio Thẻ Zalo 9:16, phân tích Heatmap 35 tuần & cảnh báo sớm — chạy 100% offline trên Windows.",
     category: "teacher",
     platform: "Windows (64-bit)",
     version: "4.0.0",
@@ -37,19 +37,27 @@ export const DEFAULT_APPS: AppItem[] = [
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), chạy 100% offline",
     features: [
-      "Quản lý danh sách lớp/chi đội và chấm điểm thi đua nề nếp Sao Đỏ trực quan hằng ngày",
-      "Tự động tính tổng điểm, xếp hạng cờ thi đua theo tuần, tháng và học kỳ không cần công thức thủ công",
-      "Giao diện tiếng Việt hiện đại, tối ưu thao tác nhanh cho Giáo viên Tổng phụ trách Đội",
-      "Siêu nhẹ (3.64 MB), cài đặt 1 click bằng bộ cài chuẩn Windows, lưu dữ liệu an toàn ngay trên máy",
+      "Quản lý Công tác Đội đa trường: Tổng quan & Nhắc việc, quản lý Chi đội, Đội viên và Lịch công tác Tổng phụ trách",
+      "Sổ Sao đỏ theo tuần (thang 100đ, tùy chỉnh danh mục lỗi riêng từng trường), Sổ giờ học tốt & TKB, Nhập điểm nhanh từ Excel",
+      "Tổng hợp Thi đua & Bình xét tự động, xuất Studio Thẻ Zalo 9:16 sắc nét, xuất Excel (.xlsx) và In chuẩn hành chính Chào cờ Thứ 2",
+      "Phân tích Heatmap 35 tuần & Cảnh báo sớm học sinh/lớp sa sút nề nếp, kèm tìm kiếm nhanh Ctrl+K và sao lưu 1 chạm JSON",
     ],
     screenshots: [
       {
-        src: "/screenshots/sao-do-pro-1.svg",
-        caption: "Chấm điểm nề nếp Sao Đỏ hằng ngày — ghi nhận điểm cộng/trừ 1 click theo từng chi đội",
+        src: "/screenshots/sao-do-pro-1.webp",
+        caption: "Tổng quan & Nhắc việc — Quản lý đa trường, Top 5 Chi đội dẫn đầu và Lịch công tác Tổng phụ trách",
       },
       {
-        src: "/screenshots/sao-do-pro-2.svg",
-        caption: "Bảng tổng hợp xếp hạng Cờ thi đua Liên Đội theo tuần, tháng, học kỳ & xuất báo cáo",
+        src: "/screenshots/sao-do-pro-2.webp",
+        caption: "Thi đua, Zalo 9:16 & Bình xét — Bảng tổng hợp điểm, Studio Thẻ Zalo 9:16, xuất Excel & In chuẩn hành chính",
+      },
+      {
+        src: "/screenshots/sao-do-pro-3.webp",
+        caption: "Phân tích Heatmap 35 tuần — Bảng nhiệt nề nếp trực quan & hệ thống Cảnh báo sớm học sinh vi phạm",
+      },
+      {
+        src: "/screenshots/sao-do-pro-4.webp",
+        caption: "Sổ Sao đỏ theo tuần — Ghi nhận lỗi trừ điểm/điểm cộng thang 100đ và tùy chỉnh danh mục lỗi riêng từng trường",
       },
     ],
     faq: [
