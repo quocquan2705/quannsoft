@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="redHdr2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#991b1b"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="goldCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="720" rx="18" fill="#f8fafc"/>
+  <rect width="1200" height="68" rx="18" fill="url(#redHdr2)"/>
+  <rect y="44" width="1200" height="24" fill="url(#redHdr2)"/>
+  <text x="32" y="42" fill="#ffffff" font-size="18" font-weight="800">BẢNG XẾP HẠNG CỜ THI ĐUA LIÊN ĐỘI — TUẦN 16</text>
+  <rect x="976" y="18" width="196" height="32" rx="16" fill="#ffffff"/>
+  <text x="1074" y="39" text-anchor="middle" fill="#b91c1c" font-size="12.5" font-weight="800">In / Xuất Excel báo cáo</text>
+
+  <!-- Top 3 Podium Cards -->
+  <g transform="translate(32 94)">
+    <!-- Hạng Nhất -->
+    <rect width="364" height="148" rx="16" fill="url(#goldCard)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="24" y="38" fill="#b45309" font-size="13" font-weight="800">★ HẠNG NHẤT TUẦN — CỜ THI ĐUA</text>
+    <text x="24" y="84" fill="#78350f" font-size="34" font-weight="900">Chi đội 6A1</text>
+    <text x="24" y="116" fill="#92400e" font-size="14" font-weight="700">98 điểm  •  Tăng 2 bậc so với tuần 15</text>
+
+    <!-- Hạng Nhì -->
+    <rect x="386" width="364" height="148" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="410" y="38" fill="#475569" font-size="13" font-weight="800">HẠNG NHÌ TUẦN</text>
+    <text x="410" y="84" fill="#0f172a" font-size="34" font-weight="900">Chi đội 7A1</text>
+    <text x="410" y="116" fill="#15803d" font-size="14" font-weight="700">96 điểm  •  Giữ vững phong độ</text>
+
+    <!-- Hạng Ba -->
+    <rect x="772" width="364" height="148" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="796" y="38" fill="#9a3412" font-size="13" font-weight="800">HẠNG BA TUẦN</text>
+    <text x="796" y="84" fill="#0f172a" font-size="34" font-weight="900">Chi đội 6A2</text>
+    <text x="796" y="116" fill="#1d4ed8" font-size="14" font-weight="700">94 điểm  •  Nề nếp ổn định</text>
+  </g>
+
+  <!-- Ranking Table -->
+  <rect x="32" y="266" width="1136" height="424" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="32" y="266" width="1136" height="44" rx="16" fill="#f1f5f9"/>
+  <rect x="32" y="294" width="1136" height="16" fill="#f1f5f9"/>
+  <g fill="#334155" font-size="12.5" font-weight="800">
+    <text x="58" y="293">HẠNG</text>
+    <text x="150" y="293">CHI ĐỘI / LỚP</text>
+    <text x="360" y="293">ĐIỂM GỐC</text>
+    <text x="500" y="293">ĐIỂM THƯỞNG</text>
+    <text x="660" y="293">TRỪ VI PHẠM</text>
+    <text x="820" y="293">TỔNG ĐIỂM</text>
+    <text x="980" y="293">XẾP LOẠI</text>
+  </g>
+
+  <g font-size="13.5" fill="#0f172a">
+    <line x1="32" y1="310" x2="1168" y2="310" stroke="#e2e8f0"/>
+    <text x="68" y="350" font-weight="900" fill="#d97706">#1</text>
+    <text x="150" y="350" font-weight="800">Chi đội 6A1</text>
+    <text x="378" y="350">100</text><text x="530" y="350" fill="#16a34a" font-weight="700">+5</text><text x="690" y="350" fill="#dc2626" font-weight="700">-7</text>
+    <text x="840" y="350" font-weight="900" fill="#dc2626">98</text>
+    <rect x="974" y="331" width="124" height="28" rx="14" fill="#dcfce7"/><text x="1036" y="349" text-anchor="middle" fill="#15803d" font-size="12" font-weight="800">Xuất sắc</text>
+
+    <line x1="32" y1="374" x2="1168" y2="374" stroke="#f1f5f9"/>
+    <text x="68" y="414" font-weight="800" fill="#475569">#2</text>
+    <text x="150" y="414" font-weight="700">Chi đội 7A1</text>
+    <text x="378" y="414">100</text><text x="530" y="414" fill="#16a34a" font-weight="700">+2</text><text x="690" y="414" fill="#dc2626" font-weight="700">-6</text>
+    <text x="840" y="414" font-weight="800">96</text>
+    <rect x="974" y="395" width="124" height="28" rx="14" fill="#dcfce7"/><text x="1036" y="413" text-anchor="middle" fill="#15803d" font-size="12" font-weight="800">Xuất sắc</text>
+
+    <line x1="32" y1="438" x2="1168" y2="438" stroke="#f1f5f9"/>
+    <text x="68" y="478" font-weight="800" fill="#9a3412">#3</text>
+    <text x="150" y="478" font-weight="700">Chi đội 6A2</text>
+    <text x="378" y="478">100</text><text x="530" y="478" fill="#16a34a" font-weight="700">+4</text><text x="690" y="478" fill="#dc2626" font-weight="700">-10</text>
+    <text x="840" y="478" font-weight="800">94</text>
+    <rect x="974" y="459" width="124" height="28" rx="14" fill="#dbeafe"/><text x="1036" y="477" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">Tốt</text>
+
+    <line x1="32" y1="502" x2="1168" y2="502" stroke="#f1f5f9"/>
+    <text x="68" y="542" font-weight="700" fill="#64748b">#4</text>
+    <text x="150" y="542" font-weight="700">Chi đội 8A1</text>
+    <text x="378" y="542">100</text><text x="530" y="542" fill="#16a34a" font-weight="700">+0</text><text x="690" y="542" fill="#dc2626" font-weight="700">-8</text>
+    <text x="840" y="542" font-weight="800">92</text>
+    <rect x="974" y="523" width="124" height="28" rx="14" fill="#dbeafe"/><text x="1036" y="541" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">Tốt</text>
+
+    <line x1="32" y1="566" x2="1168" y2="566" stroke="#f1f5f9"/>
+    <text x="68" y="606" font-weight="700" fill="#64748b">#5</text>
+    <text x="150" y="606" font-weight="700">Chi đội 7A2</text>
+    <text x="378" y="606">100</text><text x="530" y="606" fill="#16a34a" font-weight="700">+0</text><text x="690" y="606" fill="#dc2626" font-weight="700">-11</text>
+    <text x="840" y="606" font-weight="800">89</text>
+    <rect x="974" y="587" width="124" height="28" rx="14" fill="#fef3c7"/><text x="1036" y="605" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">Khá</text>
+  </g>
+
+  <text x="58" y="664" fill="#64748b" font-size="12">Tự động tổng hợp theo Tuần / Tháng / Học kỳ • Sao Đỏ Pro v4.0 • QuannSoft</text>
+</svg>

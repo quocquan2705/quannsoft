@@ -42,6 +42,16 @@ export const DEFAULT_APPS: AppItem[] = [
       "Giao diện tiếng Việt hiện đại, tối ưu thao tác nhanh cho Giáo viên Tổng phụ trách Đội",
       "Siêu nhẹ (3.64 MB), cài đặt 1 click bằng bộ cài chuẩn Windows, lưu dữ liệu an toàn ngay trên máy",
     ],
+    screenshots: [
+      {
+        src: "/screenshots/sao-do-pro-1.svg",
+        caption: "Chấm điểm nề nếp Sao Đỏ hằng ngày — ghi nhận điểm cộng/trừ 1 click theo từng chi đội",
+      },
+      {
+        src: "/screenshots/sao-do-pro-2.svg",
+        caption: "Bảng tổng hợp xếp hạng Cờ thi đua Liên Đội theo tuần, tháng, học kỳ & xuất báo cáo",
+      },
+    ],
     faq: [
       {
         q: "Sao Đỏ Pro có cần kết nối mạng Internet để chấm điểm thi đua không?",
