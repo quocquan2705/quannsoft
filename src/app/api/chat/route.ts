@@ -17,10 +17,63 @@ interface HistoryTurn {
   text: string;
 }
 
+let cachedModelName: string | null = null;
+
+async function pickAvailableModel(apiKey: string): Promise<string[]> {
+  if (cachedModelName) return [cachedModelName];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+      {
+        headers: { "x-goog-api-key": apiKey },
+        signal: controller.signal,
+      },
+    );
+    if (!res.ok) return ["models/gemini-flash-latest"];
+    const data = (await res.json()) as {
+      models?: Array<{
+        name?: string;
+        supportedGenerationMethods?: string[];
+      }>;
+    };
+    const candidates = (data.models ?? [])
+      .filter(
+        (m) =>
+          m.name &&
+          m.supportedGenerationMethods?.includes("generateContent") &&
+          /gemini/i.test(m.name) &&
+          !/embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research/i.test(m.name),
+      )
+      .map((m) => m.name!);
+
+    // Uu tien cac model flash moi nhat (sap xep giam dan theo ten)
+    const flashModels = candidates
+      .filter((n) => /flash/i.test(n) && !/lite/i.test(n))
+      .sort()
+      .reverse();
+    const otherFlash = candidates
+      .filter((n) => /flash/i.test(n) && /lite/i.test(n))
+      .sort()
+      .reverse();
+
+    const ordered = Array.from(
+      new Set(["models/gemini-flash-latest", ...flashModels, ...otherFlash, ...candidates]),
+    ).slice(0, 4);
+
+    return ordered.length > 0 ? ordered : ["models/gemini-flash-latest"];
+  } catch {
+    return ["models/gemini-flash-latest"];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askGemini(
   message: string,
   history: HistoryTurn[],
-): Promise<{ text: string | null; reason: string }> {
+): Promise<{ text: string | null; reason: string; model?: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return { text: null, reason: "missing_key" };
 
@@ -32,20 +85,12 @@ async function askGemini(
     { role: "user", parts: [{ text: message }] },
   ];
 
-  // Luon thu Google AI Studio (generativelanguage.googleapis.com) truoc —
-  // Google AI Studio 2026 cap ca key AIza... lan AQ.... cho free tier.
-  const endpoints = [
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-    ...(apiKey.startsWith("AQ.")
-      ? [
-          "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
-        ]
-      : []),
-  ];
-
+  const models = await pickAvailableModel(apiKey);
   const errors: string[] = [];
-  for (const url of endpoints) {
+
+  for (const modelName of models) {
+    const cleanModel = modelName.startsWith("models/") ? modelName : `models/${modelName}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/${cleanModel}:generateContent`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
@@ -61,8 +106,7 @@ async function askGemini(
           contents,
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: 600,
-            ...(url.includes("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+            maxOutputTokens: 800,
           },
         }),
       });
@@ -70,25 +114,29 @@ async function askGemini(
         let msg = "";
         try {
           const errJson = (await res.json()) as { error?: { message?: string } };
-          msg = (errJson.error?.message || "").slice(0, 120);
+          msg = (errJson.error?.message || "").slice(0, 100);
         } catch {
           // ignore parse error
         }
-        const host = url.includes("aiplatform") ? "vertex" : "aistudio";
-        errors.push(`${host}:${res.status}:${msg}`);
+        errors.push(`${cleanModel}:${res.status}:${msg}`);
+        if (cachedModelName === cleanModel) cachedModelName = null;
         continue;
       }
       const json = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
       };
       const text = json.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? "")
+        ?.filter((p) => !p.thought)
+        .map((p) => p.text ?? "")
         .join("")
         .trim();
-      if (text) return { text, reason: "ok" };
-      errors.push("empty_response");
+      if (text) {
+        cachedModelName = cleanModel;
+        return { text, reason: "ok", model: cleanModel };
+      }
+      errors.push(`${cleanModel}:empty`);
     } catch {
-      errors.push("network_or_timeout");
+      errors.push(`${cleanModel}:timeout`);
     } finally {
       clearTimeout(timer);
     }
