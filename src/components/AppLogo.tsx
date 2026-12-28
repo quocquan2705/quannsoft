@@ -1,4 +1,8 @@
 const LOGO_MAP: Record<string, { src: string; glow: string }> = {
+  "sao-do-pro": {
+    src: "/logos/sao-do-pro.png",
+    glow: "from-red-600/35 to-amber-500/35",
+  },
   wxoffice: {
     src: "/logos/wxoffice.png",
     glow: "from-blue-500/35 to-pink-500/35",

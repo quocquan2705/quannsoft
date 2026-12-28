@@ -19,6 +19,55 @@ export const CATEGORY_LABELS = {
 
 export const DEFAULT_APPS: AppItem[] = [
   {
+    slug: "sao-do-pro",
+    name: "Sao Đỏ Pro",
+    tagline: "Quản lý thi đua Sao Đỏ, chấm điểm nề nếp & tổng hợp xếp hạng liên đội",
+    description:
+      "Ứng dụng desktop siêu nhẹ dành cho Giáo viên Tổng phụ trách Đội và Ban thi đua trường học: ghi nhận điểm cộng/trừ nề nếp hàng ngày cho từng chi đội/lớp, tự động tổng hợp bảng xếp hạng thi đua theo tuần, tháng, học kỳ và xuất báo cáo nhanh gọn — chạy 100% offline trên Windows.",
+    category: "teacher",
+    platform: "Windows (64-bit)",
+    version: "4.0.0",
+    fileSize: "3.64 MB",
+    badge: "Mới nhất",
+    downloadUrl: "/downloads/SaoDoPro_4.0.0_Setup.exe",
+    liveUrl: "",
+    githubRepo: "",
+    sha256:
+      "695762830ACA469F805549DEC1FCF00C549031BD7477FBD111E6B8520B83BBFA",
+    virustotalUrl: "",
+    requirements: "Windows 10/11 (64-bit), chạy 100% offline",
+    features: [
+      "Quản lý danh sách lớp/chi đội và chấm điểm thi đua nề nếp Sao Đỏ trực quan hằng ngày",
+      "Tự động tính tổng điểm, xếp hạng cờ thi đua theo tuần, tháng và học kỳ không cần công thức thủ công",
+      "Giao diện tiếng Việt hiện đại, tối ưu thao tác nhanh cho Giáo viên Tổng phụ trách Đội",
+      "Siêu nhẹ (3.64 MB), cài đặt 1 click bằng bộ cài chuẩn Windows, lưu dữ liệu an toàn ngay trên máy",
+    ],
+    faq: [
+      {
+        q: "Sao Đỏ Pro có cần kết nối mạng Internet để chấm điểm thi đua không?",
+        a: "Không. Ứng dụng hoạt động hoàn toàn offline trên máy tính Windows, dữ liệu được lưu trực tiếp trên máy để đảm bảo tốc độ và bảo mật.",
+      },
+      {
+        q: "Cài đặt Sao Đỏ Pro có cần cài thêm phần mềm phụ trợ nào không?",
+        a: "Không. Bạn chỉ cần tải tệp SaoDoPro_4.0.0_Setup.exe (3.64 MB) và bấm cài đặt là sử dụng được ngay trên Windows 10/11.",
+      },
+    ],
+    relatedSlugs: ["classt", "boctham", "wxoffice"],
+    changelog: [
+      {
+        version: "4.0.0",
+        date: "2026-12-28",
+        notes: [
+          "Phát hành chính thức Sao Đỏ Pro v4.0.0 với bộ cài đặt chuẩn Windows (SaoDoPro_4.0.0_Setup.exe)",
+          "Tối ưu giao diện chấm điểm nề nếp, tổng hợp xếp hạng thi đua liên đội nhanh và gọn nhẹ",
+        ],
+      },
+    ],
+    downloads: 0,
+    published: true,
+    updatedAt: "2026-12-28T01:40:00.000Z",
+  },
+  {
     slug: "wxoffice",
     name: "WXOffice",
     tagline: "Bộ Office tiếng Việt offline cho giáo viên — tích hợp WX Giáo Viên & chuẩn NĐ 30",
