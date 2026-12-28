@@ -44,7 +44,7 @@ async function pickAvailableModel(apiKey: string): Promise<string[]> {
           m.name &&
           m.supportedGenerationMethods?.includes("generateContent") &&
           /gemini/i.test(m.name) &&
-          !/embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research/i.test(m.name),
+          !/embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|omni/i.test(m.name),
       )
       .map((m) => m.name!);
 
@@ -59,8 +59,14 @@ async function pickAvailableModel(apiKey: string): Promise<string[]> {
       .reverse();
 
     const ordered = Array.from(
-      new Set(["models/gemini-flash-latest", ...flashModels, ...otherFlash, ...candidates]),
-    ).slice(0, 4);
+      new Set([
+        "models/gemini-flash-latest",
+        "models/gemini-flash-lite-latest",
+        ...flashModels,
+        ...otherFlash,
+        ...candidates,
+      ]),
+    ).slice(0, 5);
 
     return ordered.length > 0 ? ordered : ["models/gemini-flash-latest"];
   } catch {
