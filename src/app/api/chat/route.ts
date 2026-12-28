@@ -32,17 +32,17 @@ async function askGemini(
     { role: "user", parts: [{ text: message }] },
   ];
 
-  // Ho tro ca Vertex AI Express key (AQ....) lan Google AI Studio key (AIza...)
-  const isVertexKey = apiKey.startsWith("AQ.");
-  const endpoints = isVertexKey
-    ? [
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      ]
-    : [
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      ];
+  // Luon thu Google AI Studio (generativelanguage.googleapis.com) truoc —
+  // Google AI Studio 2026 cap ca key AIza... lan AQ.... cho free tier.
+  const endpoints = [
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+    ...(apiKey.startsWith("AQ.")
+      ? [
+          "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+        ]
+      : []),
+  ];
 
   let lastReason = "unknown";
   for (const url of endpoints) {
@@ -51,7 +51,10 @@ async function askGemini(
     try {
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         signal: controller.signal,
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
