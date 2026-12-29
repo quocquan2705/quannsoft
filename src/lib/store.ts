@@ -50,6 +50,16 @@ function hydrateAppDefaults(item: AppItem, defaultsBySlug: Map<string, AppItem>)
       merged.version = def.version;
     }
   }
+  if (merged.slug === "sao-do-pro" && merged.version === "4.0.0") {
+    merged.version = def.version;
+    merged.fileSize = def.fileSize;
+    merged.badge = def.badge;
+    merged.downloadUrl = def.downloadUrl;
+    merged.sha256 = def.sha256;
+    merged.changelog = def.changelog;
+    merged.faq = def.faq;
+    merged.updatedAt = def.updatedAt;
+  }
   if (
     merged.slug === "wxoffice" &&
     merged.sha256 === "9A230A4B02F0A25F1FE6125F596D86893110E2558CB31B6CF24616A6F7FD7886"

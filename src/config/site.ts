@@ -30,14 +30,14 @@ export const DEFAULT_APPS: AppItem[] = [
       "Ứng dụng desktop toàn diện cho Giáo viên Tổng phụ trách Đội và Ban thi đua trường học (hỗ trợ quản lý đa trường): chấm điểm Sổ Sao đỏ theo tuần, Sổ giờ học tốt & TKB, nhập điểm nhanh từ Excel, tự động tổng hợp thi đua (Học tập 40% + Nề nếp 40% + Phong trào 20%), xuất Studio Thẻ Zalo 9:16, phân tích Heatmap 35 tuần & cảnh báo sớm — chạy 100% offline trên Windows.",
     category: "teacher",
     platform: "Windows (64-bit)",
-    version: "4.0.0",
-    fileSize: "3.64 MB",
-    badge: "Mới nhất",
-    downloadUrl: "/downloads/SaoDoPro_4.0.0_Setup.exe",
+    version: "4.5.0",
+    fileSize: "3.86 MB",
+    badge: "Mới nhất v4.5",
+    downloadUrl: "/downloads/SaoDoPro_4.5.0_Setup.exe",
     liveUrl: "",
     githubRepo: "",
     sha256:
-      "695762830ACA469F805549DEC1FCF00C549031BD7477FBD111E6B8520B83BBFA",
+      "9E5B6E8788AF004E3D0A64145819A13E90879CC788A29BC372E5ACCDEC1F1672",
     virustotalUrl: "",
     requirements: "Windows 10/11 (64-bit), chạy 100% offline",
     features: [
@@ -71,11 +71,19 @@ export const DEFAULT_APPS: AppItem[] = [
       },
       {
         q: "Cài đặt Sao Đỏ Pro có cần cài thêm phần mềm phụ trợ nào không?",
-        a: "Không. Bạn chỉ cần tải tệp SaoDoPro_4.0.0_Setup.exe (3.64 MB) và bấm cài đặt là sử dụng được ngay trên Windows 10/11.",
+        a: "Không. Bạn chỉ cần tải tệp SaoDoPro_4.5.0_Setup.exe (3.86 MB) và bấm cài đặt là sử dụng được ngay trên Windows 10/11.",
       },
     ],
     relatedSlugs: ["classt", "boctham", "wxoffice"],
     changelog: [
+      {
+        version: "4.5.0",
+        date: "2026-12-29",
+        notes: [
+          "Cập nhật bản cài đặt Sao Đỏ Pro v4.5.0 (SaoDoPro_4.5.0_Setup.exe — 3.86 MB) tối ưu hiệu năng và độ ổn định",
+          "Cải tiến quy trình quản lý Công tác Đội, Sổ Sao đỏ theo tuần và tổng hợp thi đua liên đội",
+        ],
+      },
       {
         version: "4.0.0",
         date: "2026-12-28",
@@ -87,7 +95,7 @@ export const DEFAULT_APPS: AppItem[] = [
     ],
     downloads: 0,
     published: true,
-    updatedAt: "2026-12-28T01:40:00.000Z",
+    updatedAt: "2026-12-29T01:15:00.000Z",
   },
   {
     slug: "wxoffice",

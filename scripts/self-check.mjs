@@ -30,7 +30,7 @@ assert.ok(
   "Sao Do Pro logo must exist",
 );
 assert.ok(
-  fs.existsSync(path.join(process.cwd(), "public", "downloads", "SaoDoPro_4.0.0_Setup.exe")),
+  fs.existsSync(path.join(process.cwd(), "public", "downloads", "SaoDoPro_4.5.0_Setup.exe")),
   "Sao Do Pro Setup installer must exist",
 );
 assert.ok(
